@@ -262,8 +262,8 @@ describe('Entrega 6: leads da landing (regras)', () => {
     assert.match(LANDING, /--verde: #059669/);
     assert.match(LANDING, /Cadastra 1 vez, vende no Instagram e WhatsApp/);
     assert.match(LANDING, /Link direto por produto no Instagram/);
+    for (const f of ['Foto melhorada sozinha', 'Story pronto em 1 clique', 'Post do Feed pronto', 'Pedido fechado no WhatsApp']) assert.match(LANDING, new RegExp(f));
     assert.doesNotMatch(LANDING, /barra-fixa|position: fixed/, 'nada flutuando por cima da página no celular');
-    assert.match(LANDING, /O cliente quer hoje\. Os aplicativos demoram 7 dias\./);
     assert.doesNotMatch(LANDING, /Shopee/i, 'sem nome de concorrente (revisão da Meta)');
     assert.match(LANDING, /Cadastre a foto no celular: o sistema gera a arte pronta para seus Stories e o link onde o cliente escolhe o produto e manda o pedido fechado no seu WhatsApp\./);
     assert.match(LANDING, /Plano Faça Você Mesmo/);
