@@ -258,15 +258,20 @@ describe('Entrega 6: leads da landing (regras)', () => {
   });
 
   it('landing com a headline, o formulário curto e o honeypot', () => {
-    assert.match(LANDING, /Seu cliente não quer esperar 7 dias de frete pela internet — <em>ele só compra lá porque sua loja demora para responder no WhatsApp\.<\/em>/);
+    assert.match(LANDING, /Seu cliente não quer esperar 7 dias de frete pela internet — <span class="continua">ele só compra lá porque sua loja demora para responder no WhatsApp\.<\/span>/);
+    assert.match(LANDING, /O cliente quer hoje\. Os aplicativos demoram 7 dias\./);
+    assert.doesNotMatch(LANDING, /Shopee/i, 'sem nome de concorrente (revisão da Meta)');
     assert.match(LANDING, /o temcatalogo já melhora o brilho da foto, gera a arte pronta para seus Stories/);
     assert.match(LANDING, /Plano Faça Você Mesmo/);
     assert.match(LANDING, /Setup VIP/);
     assert.match(LANDING, /Recebemos seu pedido de Setup VIP!/);
     assert.match(LANDING, /Nossa equipe vai te chamar no WhatsApp em instantes com o link para você enviar as fotos dos seus produtos/);
     assert.match(LANDING, /R\$ 147 <span>taxa única<\/span>/);
-    assert.match(LANDING, /<option value="TESTE_GRATIS">Teste Grátis 7 dias<\/option>/);
-    assert.match(LANDING, /<option value="SETUP_VIP">Setup VIP R\$ 147<\/option>/);
+    assert.match(LANDING, /type="radio" name="modalidade" value="TESTE_GRATIS" form="formLead" checked/);
+    assert.match(LANDING, /type="radio" name="modalidade" value="SETUP_VIP" form="formLead"/);
+    assert.match(LANDING, /R\$ 39,90\/mês/);
+    assert.match(LANDING, /Novo pedido\*/, 'demonstração com a mensagem do WhatsApp');
+    assert.match(LANDING, /📦 Forma: Retirar na loja/);
     for (const campo of ['nome_loja', 'whatsapp', 'segmento', 'modalidade', 'email', 'site']) assert.match(LANDING, new RegExp(`name="${campo}"`));
     for (const seg of ['roupas', 'geral', 'oculos']) assert.match(LANDING, new RegExp(`<option value="${seg}">`));
     assert.match(LANDING, /fetch\('\/api\/lead-cadastro'/);
@@ -401,6 +406,12 @@ describe('servidor: retirada na loja, endereço e landing', () => {
     // Na raiz, nada da loja (API, admin) abre
     assert.equal((await pedir(srv, 'temcatalogo.com.br', 'GET', '/api/produtos')).status, 404);
     assert.equal((await pedir(srv, 'temcatalogo.com.br', 'GET', '/admin/')).status, 404);
+    // Fotos do vestido da demonstração
+    for (const cor of ['areia', 'oliva', 'preto']) {
+      assert.match(raiz.body, new RegExp(`src="/assets/landing/vestido-${cor}\\.jpg"`));
+      assert.equal((await pedir(srv, 'temcatalogo.com.br', 'GET', `/assets/landing/vestido-${cor}.jpg`)).status, 200);
+    }
+    assert.doesNotMatch(raiz.body, /Aqui entra a foto/);
   });
 
   it('POST /api/lead-cadastro grava o lead; honeypot não grava; dados ruins = 400; limite por IP = 429', async () => {

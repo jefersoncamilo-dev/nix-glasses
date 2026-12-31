@@ -3,272 +3,511 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>temcatalogo · Vitrine de pronta-entrega com pedido no WhatsApp</title>
-  <meta name="description" content="Cadastre o produto uma vez no celular: o temcatalogo gera a arte para seus Stories e o link onde o cliente escolhe e manda o pedido pronto no WhatsApp. Teste 7 dias grátis.">
-  <meta property="og:title" content="temcatalogo: sua loja respondendo na hora no WhatsApp">
-  <meta property="og:description" content="Arte pronta para os Stories e pedido pronto no WhatsApp, sem robô e sem comissão. Teste 7 dias grátis.">
+  <title>temcatalogo: vitrine de pronta-entrega com pedido no WhatsApp</title>
+  <meta name="description" content="Cadastre o produto uma vez no celular: o temcatalogo melhora a foto, gera a arte dos Stories e cria o link onde o cliente escolhe o tamanho e manda o pedido pronto no WhatsApp. Teste 7 dias grátis.">
+  <meta property="og:title" content="temcatalogo: o pedido chega pronto no seu WhatsApp">
+  <meta property="og:description" content="Vitrine de pronta-entrega com link, arte para os Stories e pedido pronto para um vendedor humano. Sem robô e sem comissão. Teste 7 dias grátis.">
   <meta property="og:type" content="website">
-  <meta name="theme-color" content="#111111">
-  <!-- Página leve de propósito (sem framework, sem fonte de fora): quem chega pelo anúncio
-       no 4G precisa ver a oferta em menos de 2 segundos. O formulário grava o lead em
-       POST /api/lead-cadastro (leads.js) e ele aparece no painel /master/. -->
+  <meta name="theme-color" content="#FAFAFA">
+  <!-- Página leve: sem framework e sem script de fora. Só a fonte Archivo vem do Google Fonts
+       (com display=swap, o texto aparece na hora com a fonte do sistema).
+       O formulário grava o lead em POST /api/lead-cadastro (leads.js) e ele aparece no /master/. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
   <style>
-    :root { --fundo: #0f0f10; --cartao: #18181b; --borda: #2a2a2e; --texto: #f4f4f5; --suave: #a1a1aa; --verde: #22c55e; --verde-escuro: #16a34a; --amarelo: #facc15; }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: var(--fundo); color: var(--texto); line-height: 1.5; -webkit-font-smoothing: antialiased; }
-    a { color: inherit; }
-    .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
-    header { padding: 16px 0; }
-    .marca { font-weight: 800; font-size: 20px; letter-spacing: -0.02em; }
-    .marca span { color: var(--verde); }
-    .hero { padding: 24px 0 40px; display: grid; gap: 32px; }
-    .selo { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: rgba(250,204,21,0.12); color: var(--amarelo); font-size: 13px; font-weight: 600; border: 1px solid rgba(250,204,21,0.3); }
-    h1 { font-size: clamp(28px, 7.4vw, 46px); line-height: 1.12; letter-spacing: -0.02em; margin: 16px 0 16px; font-weight: 800; }
-    h1 em { font-style: normal; color: var(--verde); }
-    .sub { font-size: clamp(16px, 4.2vw, 19px); color: #d4d4d8; margin: 0 0 24px; }
-    .sub strong { color: var(--texto); }
-    .cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 56px; padding: 0 24px; border-radius: 14px; border: 0; background: var(--verde); color: #04130a; font-size: 18px; font-weight: 800; text-decoration: none; cursor: pointer; box-shadow: 0 10px 30px rgba(34,197,94,0.25); transition: transform .15s ease, background .15s ease; }
-    .cta:hover { background: var(--verde-escuro); }
-    .cta:active { transform: scale(0.98); }
-    .cta:disabled { opacity: .6; cursor: wait; }
-    .garantia { margin: 10px 0 0; font-size: 13px; color: var(--suave); text-align: center; }
-    .celular { margin: 0 auto; width: min(300px, 80vw); aspect-ratio: 9 / 16; border-radius: 34px; border: 8px solid #27272a; background: linear-gradient(180deg, #1f2937 0%, #111827 100%); position: relative; overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,0.5); }
-    .celular .story { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 28px 18px; text-align: center; }
-    .celular .loja { font-weight: 800; letter-spacing: .08em; font-size: 13px; }
-    .celular .foto { margin: 16px 0 12px; width: 78%; aspect-ratio: 1; border-radius: 18px; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 72px; }
-    .celular .nome { font-weight: 700; font-size: 15px; }
-    .celular .preco { margin-top: 8px; padding: 6px 18px; border-radius: 999px; background: #fff; color: #111; font-weight: 800; font-size: 20px; }
-    .celular .tam { margin-top: 8px; font-size: 12px; color: #d4d4d8; }
-    .celular .faixa { position: absolute; left: 0; right: 0; bottom: 14%; padding: 8px 6px; background: #fff; color: #111; font-weight: 700; font-size: 11px; }
-    section { padding: 40px 0; }
-    h2 { font-size: clamp(22px, 5.6vw, 32px); line-height: 1.2; margin: 0 0 24px; letter-spacing: -0.01em; }
-    .cartoes { display: grid; gap: 14px; }
-    .cartao { background: var(--cartao); border: 1px solid var(--borda); border-radius: 18px; padding: 20px; }
-    .cartao .icone { font-size: 28px; }
-    .cartao h3 { margin: 8px 0 6px; font-size: 18px; }
-    .cartao p { margin: 0; color: var(--suave); font-size: 15px; }
-    .versus { display: grid; gap: 10px; }
-    .versus .linha { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .versus .ruim, .versus .bom { padding: 14px; border-radius: 14px; font-size: 14px; }
-    .versus .ruim { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25); color: #fca5a5; }
-    .versus .bom { background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.3); color: #bbf7d0; }
-    ol.passos { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; counter-reset: passo; }
-    ol.passos li { counter-increment: passo; display: flex; gap: 14px; align-items: flex-start; background: var(--cartao); border: 1px solid var(--borda); border-radius: 18px; padding: 16px; }
-    ol.passos li::before { content: counter(passo); flex: none; width: 34px; height: 34px; border-radius: 999px; background: var(--verde); color: #04130a; font-weight: 800; display: flex; align-items: center; justify-content: center; }
-    ol.passos strong { display: block; }
-    ol.passos span { color: var(--suave); font-size: 15px; }
-    .planos { display: grid; gap: 16px; }
-    .plano { position: relative; background: var(--cartao); border: 1px solid var(--borda); border-radius: 20px; padding: 22px 20px; display: flex; flex-direction: column; }
-    .plano-vip { border-color: rgba(250,204,21,0.5); box-shadow: 0 0 0 1px rgba(250,204,21,0.2) inset; }
-    .plano-selo { position: absolute; top: -12px; right: 16px; padding: 4px 10px; border-radius: 999px; background: var(--amarelo); color: #111; font-size: 12px; font-weight: 800; }
-    .plano-nome { margin: 0; font-weight: 700; color: var(--suave); font-size: 14px; text-transform: uppercase; letter-spacing: .06em; }
-    .plano-preco { margin: 6px 0 0; font-size: 30px; font-weight: 800; }
-    .plano-preco span { font-size: 14px; font-weight: 500; color: var(--suave); }
-    .plano-depois { margin: 2px 0 12px; color: #d4d4d8; }
-    .plano ul { margin: 0 0 18px; padding-left: 18px; color: #d4d4d8; font-size: 15px; display: grid; gap: 4px; flex: 1; }
-    .cta-plano { font-size: 16px; min-height: 50px; }
-    .plano-vip .cta-plano { background: var(--amarelo); box-shadow: 0 10px 30px rgba(250,204,21,0.2); }
-    .formulario { background: #fff; color: #111; border-radius: 22px; padding: 24px 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.4); }
-    .formulario h2 { color: #111; margin-bottom: 6px; }
-    .formulario .preco { margin: 0 0 18px; color: #52525b; font-size: 15px; }
-    .formulario .preco strong { color: #111; }
-    .campo { margin-bottom: 14px; }
-    .campo label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
-    .campo input, .campo select { width: 100%; min-height: 50px; padding: 12px 14px; border: 1.5px solid #d4d4d8; border-radius: 12px; font-size: 16px; color: #111; background: #fff; }
-    .campo input:focus, .campo select:focus { outline: none; border-color: var(--verde-escuro); box-shadow: 0 0 0 3px rgba(34,197,94,0.2); }
-    .isca { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
-    .erro { display: none; margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: #fef2f2; color: #b91c1c; font-size: 14px; }
-    .sucesso { display: none; text-align: center; padding: 12px 0; }
-    .sucesso .icone { font-size: 48px; }
-    .sucesso h3 { margin: 8px 0; font-size: 22px; }
-    .sucesso p { margin: 0; color: #52525b; }
-    .letras { font-size: 12px; color: #71717a; margin: 12px 0 0; text-align: center; }
-    footer { padding: 32px 0 48px; color: var(--suave); font-size: 13px; text-align: center; }
-    .barra-fixa { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: rgba(15,15,16,0.92); backdrop-filter: blur(10px); border-top: 1px solid var(--borda); transform: translateY(110%); transition: transform .25s ease; z-index: 10; }
-    .barra-fixa.visivel { transform: translateY(0); }
-    @media (min-width: 860px) {
-      .hero { grid-template-columns: 1.15fr 0.85fr; align-items: center; padding: 48px 0 64px; }
-      .cta { width: auto; }
-      .garantia { text-align: left; }
-      .cartoes { grid-template-columns: repeat(3, 1fr); }
-      .planos { grid-template-columns: 1fr 1fr; }
-      .barra-fixa { display: none; }
-      .grade-form { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+    :root {
+      --papel: #FAFAFA;
+      --branco: #FFFFFF;
+      --tinta: #000000;
+      --texto: #2B2B2B;
+      --cinza: #686868;
+      --linha: #E2E2E2;
+      --verde: #15803D;
+      --verde-hover: #166534;
+      --verde-vivo: #16A34A;
+      --verde-claro: #ECFDF5;
+      --verde-borda: #86EFAC;
+      --cinza-claro: #F3F4F6;
+      --vermelho-claro: #FEF2F2;
+      --vermelho-borda: #FCA5A5;
+      --vermelho: #B91C1C;
+      --bolha: #D9FDD3;
+      --chat: #EFEAE2;
+      --erro: #B42318;
+      --largura: 1180px;
     }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .cta, .barra-fixa { transition: none; } }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
+    body {
+      margin: 0; background: var(--papel); color: var(--texto);
+      font-family: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+      font-size: 1.0625rem; line-height: 1.55; -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid var(--verde); outline-offset: 3px; border-radius: 4px; }
+    .container { max-width: var(--largura); margin: 0 auto; padding: 0 24px; }
+    .display { font-stretch: 68%; font-weight: 850; letter-spacing: -0.01em; line-height: 0.98; color: var(--tinta); }
+    h2.display { font-size: clamp(2.25rem, 6vw, 4.25rem); margin: 0 0 20px; }
+    p { margin: 0; }
+
+    /* Topo */
+    .topo { padding: 22px 0; }
+    .topo .container { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .marca { font-stretch: 80%; font-weight: 800; font-size: 1.375rem; color: var(--tinta); text-decoration: none; letter-spacing: -0.01em; }
+    .link-topo { font-weight: 600; font-size: 0.9375rem; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+
+    /* Botões */
+    .botao {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 28px;
+      border-radius: 999px; border: 2px solid var(--tinta); background: var(--tinta); color: var(--branco);
+      font: inherit; font-weight: 700; font-size: 1.0625rem; text-decoration: none; cursor: pointer;
+      transition: background .15s, border-color .15s, transform .1s;
+    }
+    .botao:active { transform: scale(0.98); }
+    .botao-verde { background: var(--verde); border-color: var(--verde); }
+    .botao-verde:hover { background: var(--verde-hover); border-color: var(--verde-hover); }
+    .botao-claro { background: transparent; color: var(--tinta); }
+    .botao-claro:hover { background: var(--tinta); color: var(--branco); }
+
+    /* Abertura */
+    .abertura { padding: 40px 0 56px; }
+    .abertura h1 { font-size: clamp(2.6rem, 8.4vw, 6.4rem); margin: 0; max-width: 15ch; }
+    @media (min-width: 900px) { .abertura h1 { max-width: 21ch; font-size: clamp(4rem, 6.6vw, 6.6rem); } .abertura { padding-bottom: 48px; } }
+    .abertura .continua { display: block; margin-top: 18px; font-stretch: 100%; font-weight: 600; font-size: clamp(1.35rem, 2.9vw, 2.15rem); line-height: 1.18; letter-spacing: -0.01em; color: var(--verde-vivo); max-width: 30ch; }
+    .selo-topo { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 22px; padding: 7px 14px; border-radius: 999px; background: #DCFCE7; color: #166534; font-weight: 700; font-size: 0.9375rem; }
+    .selo-topo::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--verde-vivo); }
+    .abertura .sub { margin-top: 28px; font-size: clamp(1.0625rem, 1.6vw, 1.25rem); max-width: 60ch; color: var(--texto); }
+    .acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+    @media (max-width: 559px) { .acoes .botao { width: 100%; } }
+    .garantia { margin-top: 16px; font-size: 0.9375rem; color: var(--cinza); }
+
+    /* Demonstração */
+    .demo { padding: 64px 0 88px; background: var(--verde-claro); }
+    .abertura { background: var(--papel); }
+    .demo-moldura { background: var(--branco); border: 1px solid var(--linha); border-radius: 28px; padding: clamp(20px, 3.5vw, 44px); }
+    .demo-cabeca { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 28px; }
+    .demo-cabeca h2 { font-stretch: 80%; font-weight: 800; font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.1; color: var(--tinta); margin: 0; }
+    .demo-cabeca p { color: var(--cinza); font-size: 0.9375rem; }
+    .demo-grade { display: grid; grid-template-columns: 1fr; gap: 24px; }
+    @media (min-width: 900px) { .demo-grade { grid-template-columns: 1fr 1.08fr; gap: 40px; align-items: start; } }
+    .rotulo-painel { font-size: 0.875rem; font-weight: 600; color: var(--cinza); margin-bottom: 10px; }
+
+    .produto { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    @media (min-width: 560px) { .produto { grid-template-columns: 0.85fr 1fr; } }
+    .foto { aspect-ratio: 4 / 5; border-radius: 18px; position: relative; overflow: hidden; background: #F4F4F4; }
+    .foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; opacity: 0; transition: opacity .3s; }
+    .foto img.ativa { opacity: 1; }
+    .foto .selo-foto { position: absolute; z-index: 1; left: 14px; top: 14px; background: var(--verde); color: var(--branco); font-size: 0.8125rem; font-weight: 700; padding: 6px 12px; border-radius: 999px; }
+    .produto h3 { font-stretch: 85%; font-weight: 800; font-size: 1.5rem; line-height: 1.15; color: var(--tinta); margin: 0; }
+    .produto .preco { font-size: 1.375rem; font-weight: 700; color: var(--tinta); margin-top: 6px; }
+    .escolha { margin-top: 18px; border: 0; padding: 0; }
+    .escolha legend { font-size: 0.875rem; font-weight: 600; color: var(--texto); margin-bottom: 8px; padding: 0; }
+    .opcoes { display: flex; flex-wrap: wrap; gap: 8px; }
+    .opcao { position: relative; }
+    .opcao input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .opcao span {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 52px; min-height: 48px; padding: 0 16px;
+      border: 1.5px solid var(--linha); border-radius: 12px; background: var(--branco); font-weight: 600; color: var(--tinta);
+      transition: border-color .12s, background .12s, color .12s;
+    }
+    .opcao input:checked + span { border-color: var(--tinta); background: var(--tinta); color: var(--branco); }
+    .opcao input:focus-visible + span { outline: 3px solid var(--verde); outline-offset: 2px; }
+    .opcao input:disabled + span { color: #A8A8A8; background: var(--papel); text-decoration: line-through; cursor: not-allowed; }
+    .opcao .amostra { width: 16px; height: 16px; border-radius: 50%; background: var(--amostra); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+    .esgotado { font-size: 0.8125rem; color: var(--cinza); margin-top: 6px; }
+    .produto .botao { width: 100%; margin-top: 22px; }
+
+    .whats { border-radius: 20px; overflow: hidden; border: 1px solid var(--linha); background: var(--chat); }
+    .whats-topo { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--branco); border-bottom: 1px solid var(--linha); }
+    .whats-topo .avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--tinta); color: var(--branco); display: grid; place-items: center; font-weight: 800; font-stretch: 80%; }
+    .whats-topo strong { display: block; color: var(--tinta); font-size: 0.9875rem; line-height: 1.2; }
+    .whats-topo small { color: var(--cinza); font-size: 0.8125rem; }
+    .whats-corpo { padding: 18px 14px 22px; min-height: 360px; display: flex; flex-direction: column; justify-content: flex-end; }
+    .bolha {
+      align-self: flex-end; max-width: 92%; background: var(--bolha); color: #111B21; border-radius: 12px 4px 12px 12px;
+      padding: 10px 12px 8px; font-size: 0.9375rem; line-height: 1.45; white-space: pre-wrap; word-break: break-word;
+      box-shadow: 0 1px 0.5px rgba(11,20,26,.13); transform-origin: bottom right;
+    }
+    .bolha.chegou { animation: chegar .28s ease-out; }
+    @keyframes chegar { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+    .bolha .hora { display: block; text-align: right; font-size: 0.75rem; color: #667781; margin-top: 4px; }
+    .bolha .hora b { color: #53BDEB; font-weight: 700; letter-spacing: -0.15em; margin-left: 4px; }
+    .nota-demo { margin-top: 12px; font-size: 0.875rem; color: var(--cinza); }
+
+    /* Seções */
+    .secao { padding: 88px 0; background: var(--branco); }
+    .secao-cinza { background: var(--cinza-claro); }
+    .secao-verde { background: var(--verde-claro); }
+    .secao .intro { max-width: 62ch; font-size: 1.125rem; }
+
+    .comparacao { margin-top: 44px; display: grid; grid-template-columns: 1fr; gap: 20px; }
+    @media (min-width: 760px) { .comparacao { grid-template-columns: 1fr 1fr; gap: 28px; } }
+    .lado { border-radius: 22px; padding: 28px 26px; border: 2px solid; }
+    .lado h3 { margin: 0 0 18px; font-stretch: 85%; font-weight: 800; font-size: 1.375rem; line-height: 1.2; }
+    .lado ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+    .lado li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: start; font-size: 1.0625rem; }
+    .lado li svg { width: 26px; height: 26px; margin-top: 1px; }
+    .lado-antes { background: var(--vermelho-claro); border-color: var(--vermelho-borda); }
+    .lado-antes h3 { color: var(--vermelho); }
+    .lado-antes li { color: #5B5B5B; }
+    .lado-antes svg { color: #DC2626; }
+    .lado-depois { background: #F0FDF4; border-color: var(--verde-borda); }
+    .lado-depois h3 { color: #166534; }
+    .lado-depois li { color: var(--tinta); font-weight: 600; }
+    .lado-depois svg { color: var(--verde-vivo); }
+
+    .passos { list-style: none; margin: 44px 0 0; padding: 0; display: grid; gap: 0; counter-reset: passo; }
+    .passos li { counter-increment: passo; display: grid; grid-template-columns: 64px 1fr; gap: 12px 20px; padding: 26px 0; border-bottom: 1px solid #D9DCE1; }
+    .passos li:first-child { border-top: 1px solid #D9DCE1; }
+    .icone-passo { width: 56px; height: 56px; border-radius: 16px; background: var(--branco); color: var(--verde-vivo); display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px #BBF7D0; }
+    .icone-passo svg { width: 28px; height: 28px; }
+    .passos .numero { display: block; font-size: 0.875rem; font-weight: 700; color: var(--verde); margin-bottom: 4px; }
+    .passos strong { display: block; font-stretch: 85%; font-weight: 800; font-size: 1.375rem; line-height: 1.2; color: var(--tinta); }
+    .passos span { display: block; margin-top: 6px; max-width: 56ch; }
+    @media (min-width: 900px) {
+      .passos { grid-template-columns: repeat(3, 1fr); gap: 0 40px; }
+      .passos li, .passos li:first-child { grid-template-columns: 1fr; border: 0; background: var(--branco); border-radius: 22px; padding: 26px; }
+      .passos { gap: 24px; }
+      .icone-passo { background: var(--verde-claro); box-shadow: none; }
+    }
+
+    /* Planos e formulário */
+    .planos-form { margin-top: 44px; display: grid; grid-template-columns: 1fr; gap: 28px; }
+    @media (min-width: 960px) { .planos-form { grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; } }
+    .planos { border: 0; margin: 0; padding: 0; display: grid; gap: 14px; }
+    .planos legend { font-size: 0.875rem; font-weight: 600; color: var(--cinza); margin-bottom: 10px; padding: 0; }
+    .plano { position: relative; display: block; cursor: pointer; }
+    .plano input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .plano-caixa { display: block; background: var(--branco); border: 1.5px solid var(--linha); border-radius: 20px; padding: 24px 24px 22px 60px; position: relative; transition: border-color .15s, box-shadow .15s; }
+    .plano-caixa::before { content: ''; position: absolute; left: 22px; top: 28px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #9A9A9A; background: var(--branco); }
+    .plano input:checked + .plano-caixa { border-color: var(--tinta); box-shadow: 0 0 0 1px var(--tinta); }
+    .plano input:checked + .plano-caixa::before { border-color: var(--tinta); background: radial-gradient(circle, var(--tinta) 0 5px, var(--branco) 6px); }
+    .plano input:focus-visible + .plano-caixa { outline: 3px solid var(--verde); outline-offset: 3px; }
+    .plano-nome { display: block; font-weight: 600; color: var(--texto); }
+    .plano-preco { display: block; margin-top: 4px; font-stretch: 72%; font-weight: 850; font-size: 2.5rem; line-height: 1; color: var(--tinta); }
+    .plano-preco span { font-stretch: 100%; font-weight: 500; font-size: 1rem; color: var(--cinza); letter-spacing: 0; }
+    .plano-depois { display: block; margin-top: 6px; color: var(--texto); }
+    .plano-lista { display: block; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--linha); font-size: 0.9875rem; color: var(--texto); }
+    .plano-lista span { display: block; padding: 3px 0; }
+
+    .formulario { background: var(--branco); border: 1.5px solid var(--tinta); border-radius: 24px; padding: clamp(22px, 3vw, 36px); }
+    .formulario h3 { font-stretch: 80%; font-weight: 800; font-size: 1.75rem; line-height: 1.1; color: var(--tinta); margin: 0 0 6px; }
+    .formulario .resumo-plano { color: var(--texto); margin-bottom: 22px; }
+    .campos { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 560px) { .campos { grid-template-columns: 1fr 1fr; } .campo.largo { grid-column: 1 / -1; } }
+    .campo label { display: block; font-size: 0.9375rem; font-weight: 600; color: var(--tinta); margin-bottom: 6px; }
+    .campo input, .campo select {
+      width: 100%; min-height: 54px; padding: 0 16px; border: 1.5px solid #CFCFCF; border-radius: 12px; background: var(--branco);
+      color: var(--tinta); font: inherit; font-size: 1rem; appearance: none; -webkit-appearance: none;
+    }
+    .campo select { background-image: linear-gradient(45deg, transparent 50%, var(--tinta) 50%), linear-gradient(135deg, var(--tinta) 50%, transparent 50%); background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 40px; }
+    .campo input:focus, .campo select:focus { outline: none; border-color: var(--tinta); box-shadow: 0 0 0 3px rgba(11,122,62,.25); }
+    .campo input::placeholder { color: #9A9A9A; }
+    .isca { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    .erro { display: none; margin-bottom: 16px; padding: 12px 14px; border-radius: 12px; background: #FEF3F2; color: var(--erro); font-weight: 600; font-size: 0.9375rem; }
+    .formulario .botao { width: 100%; margin-top: 22px; }
+    .letras { margin-top: 12px; font-size: 0.8125rem; color: var(--cinza); text-align: center; }
+    .sucesso { display: none; padding: 12px 0; }
+    .sucesso h3 { font-size: 2rem; }
+    .sucesso p { margin-top: 10px; font-size: 1.0625rem; max-width: 46ch; }
+
+    /* Perguntas */
+    .perguntas { margin-top: 36px; border-top: 2px solid var(--tinta); }
+    .perguntas details { border-bottom: 1px solid var(--linha); }
+    .perguntas summary { list-style: none; cursor: pointer; padding: 22px 40px 22px 0; position: relative; font-weight: 700; font-size: 1.125rem; color: var(--tinta); }
+    .perguntas summary::-webkit-details-marker { display: none; }
+    .perguntas summary::after { content: '+'; position: absolute; right: 4px; top: 16px; font-size: 1.75rem; font-weight: 400; line-height: 1.2; }
+    .perguntas details[open] summary::after { content: '−'; }
+    .perguntas details p { padding: 0 0 22px; max-width: 64ch; }
+
+    footer { padding: 40px 0 48px; border-top: 1px solid var(--linha); color: var(--cinza); font-size: 0.875rem; }
+
   </style>
 </head>
 <body>
-  <header>
-    <div class="container"><span class="marca">tem<span>catalogo</span></span></div>
+  <header class="topo">
+    <div class="container">
+      <a href="#" class="marca" aria-label="temcatalogo, início">temcatalogo</a>
+      <a href="#planos" class="link-topo">Ver planos</a>
+    </div>
   </header>
 
   <main>
-    <div class="container hero">
-      <div>
-        <span class="selo">⚡ Para lojas físicas de pronta-entrega</span>
-        <h1>Seu cliente não quer esperar 7 dias de frete pela internet — <em>ele só compra lá porque sua loja demora para responder no WhatsApp.</em></h1>
+    <section class="abertura">
+      <div class="container">
+        <p class="selo-topo">Para lojas físicas de pronta-entrega</p>
+        <h1 class="display">Seu cliente não quer esperar 7 dias de frete pela internet — <span class="continua">ele só compra lá porque sua loja demora para responder no WhatsApp.</span></h1>
         <p class="sub">Cadastre o produto uma vez no celular: o temcatalogo já melhora o brilho da foto, gera a arte pronta para seus Stories e cria o link onde o cliente escolhe o tamanho e manda o pedido pronto para um vendedor humano — sem robô irritante e sem comissão por venda.</p>
-        <a href="#planos" class="cta">Ver os dois jeitos de começar</a>
-        <p class="garantia">Sem cartão de crédito no teste. Sem fidelidade. Sua vitrine no ar hoje.</p>
-      </div>
-      <div class="celular" aria-hidden="true">
-        <div class="story">
-          <span class="loja">SUA LOJA</span>
-          <span class="foto">👗</span>
-          <span class="nome">Vestido Midi Floral</span>
-          <span class="preco">R$ 129,90</span>
-          <span class="tam">Tamanhos: P · M · G</span>
-          <span class="faixa">⚡ Pronta-entrega na loja | Peça pelo link</span>
+        <div class="acoes">
+          <a href="#planos" class="botao botao-verde" id="ctaAbertura" data-modalidade="TESTE_GRATIS">Testar 7 dias grátis</a>
+          <a href="#planos" class="botao botao-claro" data-modalidade="SETUP_VIP">Quero que montem para mim</a>
         </div>
+        <p class="garantia">Sem cartão de crédito no teste e sem fidelidade.</p>
       </div>
-    </div>
+    </section>
 
-    <section>
+    <section class="demo" aria-labelledby="tituloDemo">
       <div class="container">
-        <h2>O cliente quer hoje. Os aplicativos demoram 7 dias.</h2>
-        <div class="versus">
-          <div class="linha"><div class="ruim">❌ Frete de 5 a 10 dias no marketplace</div><div class="bom">✅ Pronta-entrega hoje: retira na loja ou recebe rápido</div></div>
-          <div class="linha"><div class="ruim">❌ 30 minutos para mandar foto e preço no WhatsApp</div><div class="bom">✅ Link na hora com fotos, preços e tamanhos</div></div>
-          <div class="linha"><div class="ruim">❌ Robô que irrita o cliente</div><div class="bom">✅ Pedido pronto para um vendedor de verdade fechar</div></div>
-          <div class="linha"><div class="ruim">❌ 15% a 22% de taxa por venda</div><div class="bom">✅ Zero comissão: uma venda paga o mês</div></div>
+        <div class="demo-moldura">
+          <div class="demo-cabeca">
+            <h2 id="tituloDemo">Faça um pedido de teste</h2>
+            <p>Escolha cor, tamanho e entrega e veja a mensagem exata que chega no WhatsApp da loja.</p>
+          </div>
+          <div class="demo-grade">
+            <div>
+              <p class="rotulo-painel">O que o cliente vê no link da sua loja</p>
+              <div class="produto">
+                <div class="foto" id="demoFoto">
+                  <span class="selo-foto">Pronta-entrega</span>
+                  <img src="/assets/landing/vestido-areia.jpg" data-cor="Areia" class="ativa" alt="Vestido chemise na cor areia" width="600" height="750" loading="lazy" decoding="async">
+                  <img src="/assets/landing/vestido-oliva.jpg" data-cor="Oliva" alt="Vestido chemise na cor oliva" width="600" height="750" loading="lazy" decoding="async">
+                  <img src="/assets/landing/vestido-preto.jpg" data-cor="Preto" alt="Vestido chemise na cor preta" width="600" height="750" loading="lazy" decoding="async">
+                </div>
+                <div>
+                  <h3>Vestido Chemise</h3>
+                  <p class="preco">R$ 129,90</p>
+                  <fieldset class="escolha">
+                    <legend>Cor</legend>
+                    <div class="opcoes" id="demoCores">
+                      <label class="opcao"><input type="radio" name="demo_cor" value="Areia" checked><span><i class="amostra" style="--amostra:#CDB892"></i>Areia</span></label>
+                      <label class="opcao"><input type="radio" name="demo_cor" value="Oliva"><span><i class="amostra" style="--amostra:#7A8048"></i>Oliva</span></label>
+                      <label class="opcao"><input type="radio" name="demo_cor" value="Preto"><span><i class="amostra" style="--amostra:#1F1F1F"></i>Preto</span></label>
+                    </div>
+                  </fieldset>
+                  <fieldset class="escolha">
+                    <legend>Tamanho</legend>
+                    <div class="opcoes">
+                      <label class="opcao"><input type="radio" name="demo_tam" value="P"><span>P</span></label>
+                      <label class="opcao"><input type="radio" name="demo_tam" value="M" checked><span>M</span></label>
+                      <label class="opcao"><input type="radio" name="demo_tam" value="G" disabled><span>G</span></label>
+                    </div>
+                    <p class="esgotado">G esgotado: a vitrine só mostra o que tem na loja.</p>
+                  </fieldset>
+                  <fieldset class="escolha">
+                    <legend>Como quer receber</legend>
+                    <div class="opcoes">
+                      <label class="opcao"><input type="radio" name="demo_entrega" value="RETIRADA" checked><span>Retirar na loja</span></label>
+                      <label class="opcao"><input type="radio" name="demo_entrega" value="ENTREGA"><span>Receber em casa</span></label>
+                    </div>
+                  </fieldset>
+                  <button type="button" class="botao botao-verde" id="demoEnviar">Enviar pedido pelo WhatsApp</button>
+                </div>
+              </div>
+            </div>
+            <div>
+              <p class="rotulo-painel">O que chega no WhatsApp da loja</p>
+              <div class="whats">
+                <div class="whats-topo">
+                  <span class="avatar" aria-hidden="true">B</span>
+                  <div><strong>Boutique da Ana</strong><small>Pedido feito pelo link da vitrine</small></div>
+                </div>
+                <div class="whats-corpo">
+                  <div class="bolha" id="demoMensagem" aria-live="polite"></div>
+                </div>
+              </div>
+              <p class="nota-demo">Um vendedor de verdade responde, confirma e recebe no Pix. Nenhum robô no meio.</p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <section>
+    <section class="secao">
       <div class="container">
-        <h2>Cadastra uma vez, divulga e vende todo dia</h2>
-        <div class="cartoes">
-          <div class="cartao"><span class="icone">📲</span><h3>Arte pronta para os Stories</h3><p>Tirou a foto, salvou o produto: o Story, o post do Feed e a legenda com o link saem na hora.</p></div>
-          <div class="cartao"><span class="icone">🛍️</span><h3>Vitrine com link da sua loja</h3><p>O cliente vê o que tem a pronta-entrega, escolhe o tamanho e manda o pedido pronto no WhatsApp.</p></div>
-          <div class="cartao"><span class="icone">💬</span><h3>Atendimento na hora, sem robô</h3><p>A mensagem de saudação do WhatsApp Business já entrega o link. Você só separa e fecha no Pix.</p></div>
+        <h2 class="display">O cliente quer hoje. Os aplicativos demoram 7 dias.</h2>
+        <p class="intro">Sua loja já tem a peça na arara. O que falta é mostrar rápido e deixar o cliente pedir sem esperar resposta.</p>
+        <div class="comparacao">
+          <div class="lado lado-antes">
+            <h3>Como costuma ser</h3>
+            <ul>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg><span>Frete de 5 a 10 dias pela internet</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg><span>30 minutos para mandar foto e preço no WhatsApp</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg><span>Robô que irrita o cliente</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg><span>Taxa sobre cada venda</span></li>
+            </ul>
+          </div>
+          <div class="lado lado-depois">
+            <h3>Com o temcatalogo</h3>
+            <ul>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/></svg><span>Pronta-entrega: retira hoje ou recebe rápido</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/></svg><span>Link com fotos, preços e tamanhos na hora</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/></svg><span>Pedido pronto para um vendedor fechar</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/></svg><span>Zero comissão: você paga só a mensalidade</span></li>
+            </ul>
+          </div>
         </div>
       </div>
     </section>
 
-    <section>
+    <section class="secao secao-cinza">
       <div class="container">
-        <h2>Como funciona</h2>
+        <h2 class="display">Do cadastro ao pedido</h2>
         <ol class="passos">
-          <li><div><strong>Cadastre seus 5 campeões de venda</strong><span>Foto, nome, preço e tamanhos, direto do celular.</span></div></li>
-          <li><div><strong>Poste a arte pronta</strong><span>Baixe o Story e cole a figurinha com o link da sua vitrine.</span></div></li>
-          <li><div><strong>Receba o pedido pronto no WhatsApp</strong><span>Com produto, tamanho e forma de entrega. É só separar.</span></div></li>
+          <li><span class="icone-passo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/><circle cx="12" cy="10" r="3"/></svg></span><div><span class="numero">Passo 1</span><strong>Cadastre pelo celular</strong><span>Foto, nome, preço e tamanhos. O brilho da foto é ajustado sozinho.</span></div></li>
+          <li><span class="icone-passo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg></span><div><span class="numero">Passo 2</span><strong>Poste a arte pronta</strong><span>O Story, o post do Feed e a legenda com o link saem na hora. É só colar a figurinha do link.</span></div></li>
+          <li><span class="icone-passo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.5A8.4 8.4 0 1 1 21 11.5Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span><div><span class="numero">Passo 3</span><strong>Receba o pedido pronto</strong><span>Produto, tamanho e forma de entrega chegam no WhatsApp, como no teste acima. Você separa e fecha.</span></div></li>
         </ol>
       </div>
     </section>
 
-    <section id="planos">
+    <section class="secao secao-verde" id="planos">
       <div class="container">
-        <h2>Escolha como começar</h2>
-        <div class="planos">
-          <div class="plano">
-            <p class="plano-nome">Plano Faça Você Mesmo</p>
-            <p class="plano-preco">7 dias grátis</p>
-            <p class="plano-depois">depois <strong>R$ 39,90/mês</strong></p>
-            <ul>
-              <li>Você cadastra os produtos pelo celular</li>
-              <li>Arte pronta para Stories e Feed</li>
-              <li>Pedido pronto no WhatsApp, sem comissão</li>
-            </ul>
-            <a href="#cadastro" class="cta cta-plano" data-modalidade="TESTE_GRATIS">Começar teste grátis</a>
-          </div>
-          <div class="plano plano-vip">
-            <span class="plano-selo">Nós montamos tudo</span>
-            <p class="plano-nome">Setup VIP</p>
-            <p class="plano-preco">R$ 147 <span>taxa única</span></p>
-            <p class="plano-depois"><strong>+ 1º mês grátis</strong></p>
-            <ul>
-              <li>Você manda as fotos por um formulário organizado</li>
-              <li>A gente trata as fotos e monta a vitrine</li>
-              <li>Sua loja pronta em 24h</li>
-            </ul>
-            <a href="#cadastro" class="cta cta-plano" data-modalidade="SETUP_VIP">Quero o Setup VIP</a>
+        <h2 class="display">Escolha como começar</h2>
+        <p class="intro">Os dois planos têm tudo: vitrine com link, arte para os Stories e pedido no WhatsApp. A diferença é quem monta a vitrine.</p>
+        <div class="planos-form" id="cadastro">
+          <fieldset class="planos" form="formLead">
+            <legend>Plano</legend>
+            <label class="plano">
+              <input type="radio" name="modalidade" value="TESTE_GRATIS" form="formLead" checked>
+              <span class="plano-caixa">
+                <span class="plano-nome">Plano Faça Você Mesmo</span>
+                <span class="plano-preco">7 dias grátis</span>
+                <span class="plano-depois">depois <strong>R$ 39,90/mês</strong>, sem fidelidade</span>
+                <span class="plano-lista"><span>Você cadastra os produtos pelo celular</span><span>Comece agora, sem cartão de crédito</span></span>
+              </span>
+            </label>
+            <label class="plano">
+              <input type="radio" name="modalidade" value="SETUP_VIP" form="formLead">
+              <span class="plano-caixa">
+                <span class="plano-nome">Setup VIP</span>
+                <span class="plano-preco">R$ 147 <span>taxa única</span></span>
+                <span class="plano-depois"><strong>+ 1º mês grátis</strong></span>
+                <span class="plano-lista"><span>Você manda as fotos por um formulário</span><span>A gente trata as fotos e monta a vitrine em 24h</span></span>
+              </span>
+            </label>
+          </fieldset>
+
+          <div class="formulario">
+            <form id="formLead" novalidate>
+              <h3>Seus dados</h3>
+              <p class="resumo-plano" id="resumoPlano">Teste grátis por 7 dias. Depois, R$ 39,90/mês.</p>
+              <p id="erroLead" class="erro" role="alert"></p>
+              <div class="campos">
+                <div class="campo largo">
+                  <label for="nomeLoja">Nome da loja</label>
+                  <input id="nomeLoja" name="nome_loja" autocomplete="organization" maxlength="100" required placeholder="Ex.: Boutique da Ana">
+                </div>
+                <div class="campo">
+                  <label for="whatsappLead">WhatsApp</label>
+                  <input id="whatsappLead" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required placeholder="(11) 98888-7777">
+                </div>
+                <div class="campo">
+                  <label for="segmentoLead">O que a loja vende</label>
+                  <select id="segmentoLead" name="segmento" required>
+                    <option value="">Escolha</option>
+                    <option value="roupas">Roupas, moda e calçados</option>
+                    <option value="geral">Outros (cosméticos, presentes, semijoias...)</option>
+                    <option value="oculos">Óculos</option>
+                  </select>
+                </div>
+                <div class="campo largo">
+                  <label for="emailLead">E-mail</label>
+                  <input id="emailLead" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" required placeholder="voce@email.com">
+                </div>
+              </div>
+              <!-- Isca para robôs: pessoas não veem nem preenchem este campo -->
+              <div class="isca" aria-hidden="true">
+                <label for="siteLead">Site</label>
+                <input id="siteLead" name="site" tabindex="-1" autocomplete="off">
+              </div>
+              <button type="submit" id="enviarLead" class="botao botao-verde">Começar meu teste grátis</button>
+              <p class="letras">Usamos seus dados só para liberar sua loja e falar com você.</p>
+            </form>
+            <div id="sucessoLead" class="sucesso" role="status">
+              <h3>Recebemos!</h3>
+              <p>Vamos liberar sua loja e te chamar no WhatsApp em breve.</p>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="cadastro">
-      <div class="container grade-form">
-        <div>
-          <h2>Coloque sua vitrine no ar hoje</h2>
-          <p class="sub">Preencha e a gente libera sua loja e te chama no WhatsApp para subir os primeiros produtos com você.</p>
-        </div>
-        <div class="formulario">
-          <form id="formLead" novalidate>
-            <h2>Comece hoje</h2>
-            <p class="preco">Teste grátis: 7 dias, depois <strong>R$ 39,90/mês</strong>. Setup VIP: <strong>R$ 147</strong> uma vez + 1º mês grátis.</p>
-            <p id="erroLead" class="erro" role="alert"></p>
-            <div class="campo">
-              <label for="nomeLoja">Nome da loja</label>
-              <input id="nomeLoja" name="nome_loja" autocomplete="organization" maxlength="100" required placeholder="Ex.: Boutique da Ana">
-            </div>
-            <div class="campo">
-              <label for="whatsappLead">WhatsApp</label>
-              <input id="whatsappLead" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required placeholder="(11) 98888-7777">
-            </div>
-            <div class="campo">
-              <label for="segmentoLead">Segmento</label>
-              <select id="segmentoLead" name="segmento" required>
-                <option value="">Escolha</option>
-                <option value="roupas">Roupas, moda e calçados</option>
-                <option value="geral">Outros (cosméticos, presentes, semijoias...)</option>
-                <option value="oculos">Óculos</option>
-              </select>
-            </div>
-            <div class="campo">
-              <label for="modalidadeLead">Modalidade desejada</label>
-              <select id="modalidadeLead" name="modalidade" required>
-                <option value="TESTE_GRATIS">Teste Grátis 7 dias</option>
-                <option value="SETUP_VIP">Setup VIP R$ 147</option>
-              </select>
-            </div>
-            <div class="campo">
-              <label for="emailLead">E-mail</label>
-              <input id="emailLead" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" required placeholder="voce@email.com">
-            </div>
-            <!-- Isca para robôs: pessoas não veem nem preenchem este campo -->
-            <div class="isca" aria-hidden="true">
-              <label for="siteLead">Site</label>
-              <input id="siteLead" name="site" tabindex="-1" autocomplete="off">
-            </div>
-            <button type="submit" id="enviarLead" class="cta">Quero minha vitrine grátis</button>
-            <p class="letras">Usamos seus dados só para liberar sua loja e falar com você.</p>
-          </form>
-          <div id="sucessoLead" class="sucesso" role="status">
-            <div class="icone">🎉</div>
-            <h3>Recebemos!</h3>
-            <p>Vamos liberar sua loja e te chamar no WhatsApp em breve.</p>
-          </div>
+    <section class="secao">
+      <div class="container">
+        <h2 class="display">Perguntas rápidas</h2>
+        <div class="perguntas">
+          <details><summary>Preciso ter site ou loja virtual?</summary><p>Não. Você recebe um link da sua loja para colocar na bio, nos Stories e na mensagem de saudação do WhatsApp Business.</p></details>
+          <details><summary>Tem robô respondendo meus clientes?</summary><p>Não. O cliente monta o pedido sozinho e a mensagem chega pronta para você ou seu vendedor responder.</p></details>
+          <details><summary>Vocês cobram comissão sobre as vendas?</summary><p>Não. Você paga só a mensalidade de R$ 39,90. O pagamento do cliente vai direto para você, no Pix ou na maquininha.</p></details>
+          <details><summary>Como funciona o pagamento do Setup VIP?</summary><p>Depois do cadastro a gente te chama no WhatsApp com o link para enviar as fotos e combinar o pagamento da taxa de R$ 147. O primeiro mês de mensalidade é grátis.</p></details>
         </div>
       </div>
     </section>
   </main>
 
   <footer>
-    <div class="container">temcatalogo · Vitrine de pronta-entrega com pedido no WhatsApp</div>
+    <div class="container">temcatalogo: vitrine de pronta-entrega com pedido no WhatsApp.</div>
   </footer>
-
-  <div class="barra-fixa" id="barraFixa"><a href="#planos" class="cta">Testar 7 dias grátis</a></div>
 
   <script>
     (function () {
+      // ---------- Demonstração: mesma mensagem que a vitrine manda (montarTextoWhatsapp em index.html) ----------
+      const msgEl = document.getElementById('demoMensagem');
+      const foto = document.getElementById('demoFoto');
+      const linha = '━━━━━━━━━━━━━━';
+      const escolhido = (nome) => document.querySelector(`input[name="${nome}"]:checked`);
+
+      function textoDemo() {
+        const cor = escolhido('demo_cor').value;
+        const tam = escolhido('demo_tam').value;
+        const retirada = escolhido('demo_entrega').value === 'RETIRADA';
+        let msg = '*Boutique da Ana - Novo pedido*\n\n';
+        msg += '*Cliente:* Maria Souza\n*Telefone:* (11) 98888-7777\n';
+        msg += retirada ? '📦 Forma: Retirar na loja\n' : '*Forma:* Receber em casa (Entrega)\n*Endereço:* Rua das Flores, 120 - Centro, Sua cidade\n';
+        msg += `\n${linha}\n*PRONTA ENTREGA*\n1. Vestido Chemise ${cor} - ${tam} - R$ 129,90\nSubtotal: R$ 129,90\n`;
+        msg += `\n${linha}\n*RESUMO*\nPronta entrega: 1 item - R$ 129,90\n*Total geral:* R$ 129,90\n\nAguardo a confirmação. Obrigado(a)!`;
+        return msg;
+      }
+
+      // Mostra *negrito* como o WhatsApp mostra (texto escapado antes)
+      function formatar(texto) {
+        const seguro = texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return seguro.replace(/\*([^*\n]+)\*/g, '<strong>$1</strong>');
+      }
+
+      function hora() {
+        return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      }
+
+      function atualizarDemo(animar) {
+        msgEl.innerHTML = `${formatar(textoDemo())}<span class="hora">${hora()}<b aria-label="entregue">✓✓</b></span>`;
+        if (animar) { msgEl.classList.remove('chegou'); void msgEl.offsetWidth; msgEl.classList.add('chegou'); }
+      }
+
+      document.querySelectorAll('input[name^="demo_"]').forEach((i) => i.addEventListener('change', () => {
+        if (i.name === 'demo_cor') foto.querySelectorAll('img').forEach((img) => img.classList.toggle('ativa', img.dataset.cor === i.value));
+        atualizarDemo(false);
+      }));
+      document.getElementById('demoEnviar').addEventListener('click', () => {
+        atualizarDemo(true);
+        // No celular a conversa fica embaixo: leva o visitante até ela
+        const r = msgEl.getBoundingClientRect();
+        if (r.top > window.innerHeight - 120) msgEl.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+      });
+      atualizarDemo(false);
+
+      // ---------- Formulário ----------
       const form = document.getElementById('formLead');
       const erro = document.getElementById('erroLead');
       const botao = document.getElementById('enviarLead');
-      const barra = document.getElementById('barraFixa');
-      const cadastro = document.getElementById('cadastro');
+      const resumo = document.getElementById('resumoPlano');
+      const radios = document.querySelectorAll('input[name="modalidade"]');
 
-      // Barra fixa com o botão no celular, menos quando o formulário já está na tela
-      if ('IntersectionObserver' in window) {
-        let passouTopo = false;
-        let noForm = false;
-        const atualizar = () => barra.classList.toggle('visivel', passouTopo && !noForm);
-        new IntersectionObserver(([e]) => { noForm = e.isIntersecting; atualizar(); }).observe(cadastro);
-        new IntersectionObserver(([e]) => { passouTopo = !e.isIntersecting; atualizar(); }).observe(document.querySelector('.hero .cta'));
+      const TEXTOS_PLANO = {
+        TESTE_GRATIS: { resumo: 'Teste grátis por 7 dias. Depois, R$ 39,90/mês.', botao: 'Começar meu teste grátis' },
+        SETUP_VIP: { resumo: 'Setup VIP: R$ 147 uma vez e o 1º mês grátis.', botao: 'Pedir meu Setup VIP' }
+      };
+      function modalidade() { const r = document.querySelector('input[name="modalidade"]:checked'); return r ? r.value : 'TESTE_GRATIS'; }
+      function escolherPlano(valor) {
+        radios.forEach((r) => { r.checked = r.value === valor; });
+        resumo.textContent = TEXTOS_PLANO[valor].resumo;
+        botao.textContent = TEXTOS_PLANO[valor].botao;
       }
+      radios.forEach((r) => r.addEventListener('change', () => escolherPlano(r.value)));
+      // Botões da abertura já escolhem o plano
+      document.querySelectorAll('a[data-modalidade]').forEach((b) => b.addEventListener('click', () => escolherPlano(b.dataset.modalidade)));
 
       // Máscara simples do WhatsApp: (11) 98888-7777
       const fone = document.getElementById('whatsappLead');
@@ -276,9 +515,6 @@
         const d = fone.value.replace(/\D/g, '').slice(0, 11);
         fone.value = d.length > 6 ? `(${d.slice(0, 2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}` : d.length > 2 ? `(${d.slice(0, 2)}) ${d.slice(2)}` : d;
       });
-
-      // Botão de cada plano já escolhe a modalidade no formulário
-      document.querySelectorAll('[data-modalidade]').forEach((b) => b.addEventListener('click', () => { form.modalidade.value = b.dataset.modalidade; }));
 
       function mostrarErro(texto) {
         erro.textContent = texto;
@@ -300,16 +536,17 @@
           nome_loja: form.nome_loja.value.trim(),
           whatsapp: form.whatsapp.value.trim(),
           segmento: form.segmento.value,
-          modalidade: form.modalidade.value,
+          modalidade: modalidade(),
           email: form.email.value.trim(),
           site: form.site.value,
-          origem: origem(),
+          origem: origem()
         };
-        if (dados.nome_loja.length < 2) return mostrarErro('Informe o nome da loja.');
         const digitos = dados.whatsapp.replace(/\D/g, '');
+        if (dados.nome_loja.length < 2) return mostrarErro('Informe o nome da loja.');
         if (digitos.length < 10 || digitos.length > 13) return mostrarErro('Informe o WhatsApp com DDD.');
-        if (!dados.segmento) return mostrarErro('Escolha o segmento da loja.');
+        if (!dados.segmento) return mostrarErro('Escolha o que a loja vende.');
         if (!/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(dados.email)) return mostrarErro('Informe um e-mail válido.');
+        const textoBotao = botao.textContent;
         botao.disabled = true;
         botao.textContent = 'Enviando...';
         try {
@@ -318,7 +555,6 @@
           if (!res.ok) throw new Error(corpo.error || 'Não deu certo agora. Tente de novo.');
           form.style.display = 'none';
           document.getElementById('sucessoLead').style.display = 'block';
-          barra.remove();
           if (dados.modalidade === 'SETUP_VIP') {
             document.querySelector('#sucessoLead h3').textContent = 'Recebemos seu pedido de Setup VIP!';
             document.querySelector('#sucessoLead p').textContent = 'Nossa equipe vai te chamar no WhatsApp em instantes com o link para você enviar as fotos dos seus produtos.';
@@ -328,7 +564,7 @@
           mostrarErro(err.message || 'Erro de conexão. Tente de novo.');
         } finally {
           botao.disabled = false;
-          botao.textContent = 'Quero minha vitrine grátis';
+          botao.textContent = textoBotao;
         }
       });
     })();
