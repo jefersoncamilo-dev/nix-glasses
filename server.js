@@ -105,6 +105,8 @@ landingRouter.get(['/', '/index.html'], (req, res, next) => {
     next(err);
   }
 });
+// Fotos da demonstração da landing (vestido nas três cores)
+landingRouter.use('/assets/landing', express.static(path.join(__dirname, 'assets', 'landing'), { maxAge: '7d', index: false }));
 landingRouter.post('/api/lead-cadastro', async (req, res) => {
   if (!limiteLeads(leads.ipDaRequisicao(req))) {
     return res.status(429).json({ error: 'Muitos envios deste aparelho. Tente de novo mais tarde ou fale com a gente no WhatsApp.' });

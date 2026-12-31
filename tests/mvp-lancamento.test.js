@@ -406,6 +406,12 @@ describe('servidor: retirada na loja, endereço e landing', () => {
     // Na raiz, nada da loja (API, admin) abre
     assert.equal((await pedir(srv, 'temcatalogo.com.br', 'GET', '/api/produtos')).status, 404);
     assert.equal((await pedir(srv, 'temcatalogo.com.br', 'GET', '/admin/')).status, 404);
+    // Fotos do vestido da demonstração
+    for (const cor of ['areia', 'oliva', 'preto']) {
+      assert.match(raiz.body, new RegExp(`src="/assets/landing/vestido-${cor}\\.jpg"`));
+      assert.equal((await pedir(srv, 'temcatalogo.com.br', 'GET', `/assets/landing/vestido-${cor}.jpg`)).status, 200);
+    }
+    assert.doesNotMatch(raiz.body, /Aqui entra a foto/);
   });
 
   it('POST /api/lead-cadastro grava o lead; honeypot não grava; dados ruins = 400; limite por IP = 429', async () => {
