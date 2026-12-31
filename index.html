@@ -168,6 +168,14 @@
     .detalhes-tecnicos summary::-webkit-details-marker { display: none; }
     .detalhes-tecnicos .seta-detalhes { transition: transform 0.2s ease; }
     .detalhes-tecnicos[open] .seta-detalhes { transform: rotate(180deg); }
+    /* Lojas que não são de óculos (modo pedido): selo de pronta-entrega, sem o "Como funciona
+       a maleta" e, com "Retirar na loja", sem os campos de endereço */
+    .selo-pronta-entrega { display: inline-flex; align-items: center; gap: 0.25rem; margin: 0 auto 0.625rem; padding: 0.25rem 0.75rem; border-radius: 9999px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.06); color: #e5e5e5; font-size: 0.75rem; font-weight: 500; line-height: 1.3; }
+    .selo-pronta-entrega.hidden { display: none; }
+    body.modo-pedido [data-so-maleta] { display: none !important; }
+
+    #maletaFormulario.retirada .campo-endereco { display: none !important; }
+    .opcao-entrega:has(input:checked) { border-color: #161616; background: #f5f5f5; font-weight: 600; }
     /* Maleta: gaveta lateral que desliza da direita (no celular ocupa a tela toda) */
     #modalMaleta .gaveta-maleta { transform: translateX(100%); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
     #modalMaleta.aberta .gaveta-maleta { transform: translateX(0); }
@@ -245,6 +253,10 @@
     .card-produto { background: var(--nix-card); border: 1px solid var(--nix-border); }
     .card-produto:hover { border-color: rgba(255,255,255,0.18); }
     .card-produto .foto-moldura { background: #2c2c2c; }
+    /* Grade alinhada: toda foto de card em 4:5, cortada no centro sobre o fundo neutro, para
+       fotos tiradas de jeitos diferentes ficarem do mesmo tamanho (vale mais que o aspect-square) */
+    .card-produto .foto-moldura { aspect-ratio: 4 / 5; }
+    .card-produto .foto-moldura img { object-fit: cover; object-position: center; }
     /* Selo de status no canto da foto: pequeno, para não brigar com o óculos */
     /* Promoções (Configurações > POP Anúncio): selo em imagem no canto da foto e os botões
        com o selo de cada promoção ativa na tela inicial */
@@ -378,7 +390,7 @@
           <!-- Maleta sempre à mão: o contador muda na hora e o clique abre a gaveta lateral -->
           <button id="btnMaleta" class="relative flex items-center gap-2 h-10 pl-3 pr-3 sm:pr-4 rounded-full border text-white transition-colors hover:bg-white/10" style="border-color:rgba(255,255,255,0.28)" aria-label="Minha Maleta: vazia" aria-haspopup="dialog" aria-controls="modalMaleta">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2" stroke-width="1.8"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8.5 7V5.5A1.5 1.5 0 0110 4h4a1.5 1.5 0 011.5 1.5V7M3 12.5h18M10.5 12.5v1.5h3v-1.5"/></svg>
-            <span class="hidden sm:inline text-sm font-semibold">Maleta</span>
+            <span class="hidden sm:inline text-sm font-semibold" data-pedido="Pedido">Maleta</span>
             <span id="maletaCount" class="chrome-btn absolute -top-1.5 -right-1.5 text-xs font-bold min-w-[1.25rem] h-5 px-1 rounded-full flex items-center justify-center hidden" aria-hidden="true">0</span>
           </button>
         </div>
@@ -397,7 +409,7 @@
         </button>
       </div>
       <a href="#catalogo" data-fechar-menu>Ver coleção</a>
-      <button type="button" class="item-menu" data-menu="comoFunciona">Como funciona a maleta</button>
+      <button type="button" class="item-menu" data-menu="comoFunciona" data-so-maleta>Como funciona a maleta</button>
       <button type="button" class="item-menu" data-menu="cliente">Área do cliente</button>
       <a href="#sobre" data-fechar-menu>Sobre a loja</a>
       <a href="#contato" data-fechar-menu>Contato</a>
@@ -410,6 +422,8 @@
   <section id="hero" class="text-white pt-5 pb-2 sm:pt-10 sm:pb-6" style="background:radial-gradient(ellipse 80% 70% at 50% -10%, #343434 0%, #1c1c1c 55%, var(--nix-bg) 100%)">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
       <h1 data-loja="chamada" class="font-brand text-2xl sm:text-4xl lg:text-5xl font-bold tracking-wide mb-1.5 sm:mb-3 chrome-text">Óculos que definem seu estilo</h1>
+      <!-- Selo discreto de pronta-entrega (aparece pelo script, em todas as lojas) -->
+      <p id="seloProntaEntrega" class="selo-pronta-entrega hidden">⚡ Pronta-entrega na loja | Retire hoje ou receba rápido</p>
       <!-- WhatsApp e Instagram da loja, logo abaixo do título. O número é o de pedidos
            (Configurações > Geral) e o Instagram vem de Dados da loja; cada botão só aparece
            se a loja tiver o dado. O script logo abaixo liga os botões antes de a página
@@ -498,7 +512,7 @@
       <div id="promocoesVitrine" class="hidden mt-3 sm:mt-5 -mx-4 sm:mx-0">
         <div id="botoesPromocao" class="botoes-promocao px-4 sm:px-0" role="group" aria-label="Promoções"></div>
       </div>
-      <button type="button" id="abrirComoFunciona" class="link-ajuda mt-2 sm:mt-3 inline-flex items-center gap-1.5 min-h-[36px] px-2 text-xs sm:text-sm" aria-haspopup="dialog" aria-controls="modalComoFunciona">
+      <button type="button" id="abrirComoFunciona" class="link-ajuda mt-2 sm:mt-3 inline-flex items-center gap-1.5 min-h-[36px] px-2 text-xs sm:text-sm" aria-haspopup="dialog" data-so-maleta aria-controls="modalComoFunciona">
         <span class="flex items-center justify-center w-4 h-4 rounded-full border text-[10px] font-bold" style="border-color:currentColor" aria-hidden="true">?</span>
         Como funciona a maleta
       </button>
@@ -571,7 +585,7 @@
       <svg class="w-5 h-5 flex-none text-neutral-300" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8.5 7V5.5A1.5 1.5 0 0110 4h4a1.5 1.5 0 011.5 1.5V7M3 12.5h18M10.5 12.5v1.5h3v-1.5"/></svg>
       <span id="barraMaletaTexto" class="truncate text-sm font-medium"></span>
     </span>
-    <span class="barra-maleta-acao text-sm">Ver Maleta <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg></span>
+    <span class="barra-maleta-acao text-sm"><span data-pedido="Ver pedido">Ver Maleta</span> <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg></span>
   </button>
 
   <!-- Sobre e contato -->
@@ -603,7 +617,7 @@
     <div class="gaveta-maleta bg-white w-full sm:max-w-md h-full overflow-hidden flex flex-col shadow-2xl">
       <div class="flex items-center justify-between px-5 py-4 sm:px-6 border-b border-gray-200">
         <div>
-          <h3 id="maletaTitulo" class="text-lg sm:text-xl font-bold text-gray-900">Minha Maleta</h3>
+          <h3 id="maletaTitulo" class="text-lg sm:text-xl font-bold text-gray-900" data-pedido="Meu pedido">Minha Maleta</h3>
           <p id="maletaSubtitulo" class="text-xs text-gray-500"></p>
         </div>
         <button id="fecharMaleta" class="p-2 text-gray-500 hover:text-gray-700 rounded-lg hover:bg-gray-100" aria-label="Fechar">
@@ -613,15 +627,24 @@
       <div class="px-5 py-4 sm:p-6 overflow-y-auto flex-1">
         <div id="maletaVazia" class="text-center py-10">
           <svg class="mx-auto h-14 w-14 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-          <h4 class="mt-4 text-lg font-medium text-gray-900">Sua maleta está vazia</h4>
-          <p class="mt-1 mb-5 text-sm text-gray-500">Toque em <strong>+ Maleta</strong> nos modelos que quer receber.</p>
+          <h4 class="mt-4 text-lg font-medium text-gray-900" data-pedido="Seu pedido está vazio">Sua maleta está vazia</h4>
+          <p class="mt-1 mb-5 text-sm text-gray-500" data-pedido="Toque em + Pedido nos produtos que quer levar.">Toque em <strong>+ Maleta</strong> nos modelos que quer receber.</p>
           <button type="button" id="verModelosMaleta" class="btn btn-primario px-6">Ver modelos</button>
         </div>
         <div id="maletaItens" class="hidden space-y-3">
           <!-- Itens inseridos via JS -->
         </div>
         <div id="maletaFormulario" class="hidden mt-6">
-          <h4 class="text-sm font-semibold text-gray-900 mb-3"><span class="chrome-btn inline-flex w-5 h-5 mr-1.5 rounded-full items-center justify-center text-[10px] font-bold align-[1px]">2</span>Dados para entrega</h4>
+          <h4 class="text-sm font-semibold text-gray-900 mb-3"><span class="chrome-btn inline-flex w-5 h-5 mr-1.5 rounded-full items-center justify-center text-[10px] font-bold align-[1px]">2</span><span id="tituloDadosEntrega">Dados para entrega</span></h4>
+          <!-- Retirar na loja (só nome e WhatsApp) ou receber em casa: aparece pelo script -->
+          <div id="formaEntrega" class="hidden mb-3 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Como você quer receber">
+            <label class="opcao-entrega flex items-center gap-2 px-3 py-2.5 border border-gray-300 rounded-lg cursor-pointer text-sm text-gray-800">
+              <input type="radio" name="formaEntrega" value="RETIRADA" class="accent-gray-900" checked> Retirar na loja
+            </label>
+            <label class="opcao-entrega flex items-center gap-2 px-3 py-2.5 border border-gray-300 rounded-lg cursor-pointer text-sm text-gray-800">
+              <input type="radio" name="formaEntrega" value="ENTREGA" class="accent-gray-900"> Receber em casa (Entrega)
+            </label>
+          </div>
           <div class="grid grid-cols-2 gap-3">
             <div class="col-span-2 sm:col-span-1">
               <label for="nomeCliente" class="block text-xs font-medium text-gray-600 mb-1">Nome completo *</label>
@@ -635,16 +658,16 @@
               <label for="emailCliente" class="block text-xs font-medium text-gray-600 mb-1">E-mail <span class="font-normal text-gray-400">(opcional)</span></label>
               <input type="email" id="emailCliente" autocomplete="email" inputmode="email" class="w-full px-3 py-2.5 text-base sm:text-sm text-gray-900 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-400" placeholder="voce@email.com">
             </div>
-            <div>
+            <div class="campo-endereco">
               <label for="cepCliente" class="block text-xs font-medium text-gray-600 mb-1">CEP *</label>
               <input type="text" id="cepCliente" autocomplete="postal-code" inputmode="numeric" class="w-full px-3 py-2.5 text-base sm:text-sm text-gray-900 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-400" placeholder="00000-000" maxlength="9" required>
             </div>
-            <div>
+            <div class="campo-endereco">
               <label for="numeroCliente" class="block text-xs font-medium text-gray-600 mb-1">Número *</label>
               <input type="text" id="numeroCliente" class="w-full px-3 py-2.5 text-base sm:text-sm text-gray-900 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-400" required>
             </div>
             <!-- Endereço: aparece depois do CEP, já preenchido quando o CEP é encontrado (dá para corrigir) -->
-            <div id="enderecoCliente" class="hidden col-span-2 grid grid-cols-2 gap-3">
+            <div id="enderecoCliente" class="hidden campo-endereco col-span-2 grid grid-cols-2 gap-3">
               <div class="col-span-2">
                 <label for="ruaCliente" class="block text-xs font-medium text-gray-600 mb-1">Rua *</label>
                 <input type="text" id="ruaCliente" autocomplete="address-line1" class="w-full px-3 py-2.5 text-base sm:text-sm text-gray-900 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-400" required>
@@ -920,6 +943,45 @@
       geral: { formato: 'Categoria', formatos: 'TODAS', material: 'Material', tipo: 'Tipo' },
     };
     const rotulos = ROTULOS_NICHO[NICHO] || ROTULOS_NICHO.geral;
+
+    // Modo pedido (lojas que não são de óculos): a "maleta" vira "pedido" e os itens são compra
+    // (nada de provar em casa). A Nix (óculos) continua com a maleta e os textos de sempre.
+    // Em todas as lojas: selo de pronta-entrega no topo e, no checkout, a escolha entre retirar
+    // na loja (só nome e WhatsApp) e receber em casa. A Nix começa em "Receber em casa", como
+    // era; as outras lojas começam em "Retirar na loja".
+    const MODO_PEDIDO = typeof globalThis.LOJA?.modo_simples === 'boolean' ? globalThis.LOJA.modo_simples : NICHO !== 'oculos';
+    const TERMOS_PEDIDO = {
+      '+ Maleta': '+ Pedido',
+      '✓ Na Maleta': '✓ No pedido',
+      'Na Maleta': 'No pedido',
+      '✓ Na Maleta · Remover': '✓ No pedido · Remover',
+      'Adicionar à Maleta': 'Adicionar ao pedido',
+      'Encomendar (na Maleta)': 'Encomendar',
+      'Encomendar (adicionar à Maleta)': 'Encomendar',
+    };
+    function termo(texto) {
+      return MODO_PEDIDO && TERMOS_PEDIDO[texto] ? TERMOS_PEDIDO[texto] : texto;
+    }
+    function formaEntregaEscolhida() {
+      const marcada = document.querySelector('input[name="formaEntrega"]:checked');
+      return marcada ? marcada.value : 'ENTREGA';
+    }
+    function aplicarFormaEntrega() {
+      const retirada = formaEntregaEscolhida() === 'RETIRADA';
+      document.getElementById('maletaFormulario').classList.toggle('retirada', retirada);
+      document.getElementById('tituloDadosEntrega').textContent = retirada ? 'Seus dados' : 'Dados para entrega';
+    }
+    document.getElementById('seloProntaEntrega').classList.remove('hidden');
+    document.getElementById('formaEntrega').classList.remove('hidden');
+    if (!MODO_PEDIDO) document.querySelector('input[name="formaEntrega"][value="ENTREGA"]').checked = true;
+    document.querySelectorAll('input[name="formaEntrega"]').forEach(r => r.addEventListener('change', aplicarFormaEntrega));
+    aplicarFormaEntrega();
+    if (MODO_PEDIDO) {
+      document.body.classList.add('modo-pedido');
+      document.querySelectorAll('[data-pedido]').forEach(el => { el.textContent = el.dataset.pedido; });
+      // Maleta guardada no aparelho de antes: no modo pedido tudo é compra
+      maleta.itens.forEach(item => { if (item.intencao === 'CONDICIONAL') item.intencao = 'COMPRA'; });
+    }
 
     // Ícone de cada formato de óculos para os chips do catálogo (no lugar do nome, para caber
     // tudo numa linha no celular). O desenho é um par de lentes com a forma do modelo; o nome
@@ -1467,6 +1529,13 @@
     // Uma linha de orientação acima dos cards: o que o filtro mostra ou, na Coleção, o
     // primeiro passo. Com modelos já escolhidos a barra "Ver maleta" mostra o próximo passo.
     function textoGuiaCatalogo(filtro, itensNaMaleta) {
+      if ((typeof MODO_PEDIDO !== 'undefined' && MODO_PEDIDO)) {
+        if (filtro === 'SOB_ENCOMENDA') return '<strong>Sob encomenda:</strong> prazo e condições combinados com a gente pelo WhatsApp.';
+        if (itensNaMaleta > 0 || filtro) return '';
+        return NICHO === 'roupas'
+          ? 'Escolha o <strong>tamanho</strong> das peças e coloque no pedido.'
+          : 'Toque em <strong>+ Pedido</strong> nos produtos que quer levar.';
+      }
       if (filtro === 'DISPONIVEL') return '<strong>Pronta entrega:</strong> vão na maleta e chegam para você provar em casa.';
       if (filtro === 'SOB_ENCOMENDA') return '<strong>Sob encomenda:</strong> prazo e condições combinados com a gente pelo WhatsApp.';
       if (itensNaMaleta > 0) return '';
@@ -1550,8 +1619,8 @@
     function botaoMaletaCard(produto, jaNaMaleta) {
       const encomenda = ehSobEncomenda(produto);
       const cor = jaNaMaleta ? 'btn-na-maleta' : encomenda ? 'btn-encomenda' : 'btn-primario';
-      const curto = jaNaMaleta ? '✓ Na Maleta' : encomenda ? '+ Encomenda' : '+ Maleta';
-      const longo = jaNaMaleta ? '✓ Na Maleta · Remover' : encomenda ? 'Encomendar (na Maleta)' : 'Adicionar à Maleta';
+      const curto = (typeof termo === 'function' ? termo : String)(jaNaMaleta ? '✓ Na Maleta' : encomenda ? '+ Encomenda' : '+ Maleta');
+      const longo = (typeof termo === 'function' ? termo : String)(jaNaMaleta ? '✓ Na Maleta · Remover' : encomenda ? 'Encomendar (na Maleta)' : 'Adicionar à Maleta');
       return `<button type="button" data-btn-maleta onclick="toggleMaleta(${Number(produto.id)})" aria-pressed="${jaNaMaleta}" class="btn btn-sm btn-maleta w-full ${cor}"><span class="sm:hidden">${curto}</span><span class="hidden sm:inline">${longo}</span></button>`;
     }
 
@@ -1564,8 +1633,8 @@
       const cor = naMaleta.length ? 'btn-na-maleta' : encomenda ? 'btn-encomenda' : 'btn-primario';
       const porCor = variaPorCor(grupo);
       const tamanhos = naMaleta.map(p => porCor ? p.cor_armacao : p.tamanho).filter(Boolean).join(', ');
-      const curto = naMaleta.length ? `✓ ${escapeHtml(tamanhos || 'Na Maleta')}` : porCor ? 'Cores' : 'Tamanho';
-      const longo = naMaleta.length ? `✓ Na Maleta · ${escapeHtml(tamanhos)}` : porCor ? 'Escolher cor' : 'Escolher tamanho';
+      const curto = naMaleta.length ? `✓ ${escapeHtml(tamanhos || (typeof termo === 'function' ? termo : String)('Na Maleta'))}` : porCor ? 'Cores' : 'Tamanho';
+      const longo = naMaleta.length ? `✓ ${(typeof termo === 'function' ? termo : String)('Na Maleta')} · ${escapeHtml(tamanhos)}` : porCor ? 'Escolher cor' : 'Escolher tamanho';
       return `<button type="button" data-btn-maleta onclick="abrirDetalhes(${alvo})" aria-pressed="${naMaleta.length > 0}" class="btn btn-sm btn-maleta w-full ${cor}"><span class="sm:hidden">${curto}</span><span class="hidden sm:inline">${longo}</span></button>`;
     }
 
@@ -1633,8 +1702,9 @@
     // Item sem intenção (maleta antiga do navegador) é para provar.
     function resumoMaleta(itens) {
       const soma = lista => Math.round(lista.reduce((t, item) => t + Number(item.preco) * 100, 0)) / 100;
-      const compras = itens.filter(item => !itemEhEncomenda(item) && item.intencao === 'COMPRA');
-      const prova = itens.filter(item => !itemEhEncomenda(item) && item.intencao !== 'COMPRA');
+      // Modo pedido (lojas que não são de óculos): tudo que não é encomenda é compra
+      const compras = itens.filter(item => !itemEhEncomenda(item) && ((typeof MODO_PEDIDO !== 'undefined' && MODO_PEDIDO) || item.intencao === 'COMPRA'));
+      const prova = itens.filter(item => !itemEhEncomenda(item) && !(typeof MODO_PEDIDO !== 'undefined' && MODO_PEDIDO) && item.intencao !== 'COMPRA');
       const encomendas = itens.filter(itemEhEncomenda);
       const sinal = Math.round(encomendas.reduce((t, item) => t + calcularSinal(item.preco) * 100, 0)) / 100;
       // Quanto as promoções descontaram (preço de antes menos o promocional)
@@ -1939,7 +2009,7 @@
       const botaoCompartilhar = `<button type="button" data-compartilhar onclick="compartilharProduto(${id})" aria-label="Compartilhar o link deste produto" class="btn btn-secundario w-full gap-2">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 12v7a2 2 0 002 2h12a2 2 0 002-2v-7M16 6l-4-4-4 4M12 2v14"/></svg>
                   Compartilhar</button>`;
-      const textoBotao = falteTamanho ? 'Escolha o tamanho' : jaNaMaleta ? '✓ Na Maleta · Remover' : encomenda ? 'Encomendar (adicionar à Maleta)' : 'Adicionar à Maleta';
+      const textoBotao = falteTamanho ? 'Escolha o tamanho' : (typeof termo === 'function' ? termo : String)(jaNaMaleta ? '✓ Na Maleta · Remover' : encomenda ? 'Encomendar (adicionar à Maleta)' : 'Adicionar à Maleta');
       const botaoMaleta = `<button type="button" onclick="toggleMaleta(${id}); renderizarDetalhes()" aria-pressed="${jaNaMaleta}"${falteTamanho ? ' disabled' : ''} class="btn btn-lg btn-maleta w-full ${jaNaMaleta ? 'btn-na-maleta' : 'btn-destaque'}">${textoBotao}</button>`;
       detalhesConteudo.innerHTML = `
         <div class="grid md:grid-cols-2">
@@ -2528,7 +2598,7 @@
       const index = maleta.itens.findIndex(i => i.id === produtoId);
       const encomenda = ehSobEncomenda(produto);
       if (index >= 0) maleta.itens.splice(index, 1);
-      else maleta.itens.push({ id: produto.id, sku: produto.codigo_sku, nome: produto.nome, preco: precoDe(produto), ...(precoAntes(produto) ? { precoNormal: precoAntes(produto) } : {}), imagem: produto.imagem_url, encomenda, intencao: encomenda ? 'ENCOMENDA' : 'CONDICIONAL' });
+      else maleta.itens.push({ id: produto.id, sku: produto.codigo_sku, nome: produto.nome, preco: precoDe(produto), ...(precoAntes(produto) ? { precoNormal: precoAntes(produto) } : {}), imagem: produto.imagem_url, encomenda, intencao: encomenda ? 'ENCOMENDA' : (typeof MODO_PEDIDO !== 'undefined' && MODO_PEDIDO) ? 'COMPRA' : 'CONDICIONAL' });
       // Primeiro o botão muda (feedback imediato), depois o resto
       atualizarCardMaleta(produtoId);
       if (index < 0 && typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(12);
@@ -2540,7 +2610,7 @@
       const nome = (NICHO === 'roupas' && produto.tamanho) || variaPorCor(grupoDoProduto(produto)) ? produto.nome : nomeCard(produto);
       // Ao adicionar, quem confirma é o próprio botão (check verde) e a barra da maleta;
       // só a remoção ganha aviso.
-      if (index >= 0) mostrarToast(`${nome} removido da maleta`);
+      if (index >= 0) mostrarToast(`${nome} removido ${(typeof MODO_PEDIDO !== 'undefined' && MODO_PEDIDO) ? 'do pedido' : 'da maleta'}`);
     }
 
     // Na maleta, cada peça de pronta entrega escolhe: provar em casa (condicional) ou compra direta
@@ -2597,7 +2667,8 @@
         void countEl.offsetWidth;
         countEl.classList.add('pulso');
       }
-      if (typeof btnMaleta !== 'undefined' && btnMaleta.setAttribute) btnMaleta.setAttribute('aria-label', count ? `Minha Maleta: ${count} ${count === 1 ? 'modelo' : 'modelos'}` : 'Minha Maleta: vazia');
+      const nomeCarrinho = (typeof MODO_PEDIDO !== 'undefined' && MODO_PEDIDO) ? 'Meu pedido' : 'Minha Maleta';
+      if (typeof btnMaleta !== 'undefined' && btnMaleta.setAttribute) btnMaleta.setAttribute('aria-label', count ? `${nomeCarrinho}: ${count} ${count === 1 ? 'modelo' : 'modelos'}` : `${nomeCarrinho}: vazia`);
 
       if (maleta.itens.length === 0) {
         document.getElementById('maletaSubtitulo').textContent = '';
@@ -2614,7 +2685,7 @@
         const resumo = resumoMaleta(maleta.itens);
         const partes = [
           resumo.prova.length ? `${resumo.prova.length} para provar` : '',
-          resumo.compras.length ? `${resumo.compras.length} compra direta` : '',
+          resumo.compras.length ? ((typeof MODO_PEDIDO !== 'undefined' && MODO_PEDIDO) ? `${resumo.compras.length} ${resumo.compras.length === 1 ? 'item' : 'itens'}` : `${resumo.compras.length} compra direta`) : '',
           resumo.encomendas.length ? `${resumo.encomendas.length} encomenda(s)` : '',
         ].filter(Boolean).join(' · ');
         const botaoIntencao = (item, intencao, texto) => {
@@ -2622,7 +2693,7 @@
           return `<button type="button" onclick="definirIntencao(${Number(item.id)}, '${intencao}')" aria-pressed="${ativo}" class="px-2 py-1 rounded-md ${ativo ? 'bg-white shadow text-gray-900 font-semibold' : 'text-gray-500 hover:text-gray-700'}">${texto}</button>`;
         };
         document.getElementById('maletaSubtitulo').textContent = partes;
-        const ajuda = resumo.prova.length + resumo.compras.length
+        const ajuda = !(typeof MODO_PEDIDO !== 'undefined' && MODO_PEDIDO) && resumo.prova.length + resumo.compras.length
           ? '<p class="text-xs text-gray-500"><strong>Provar na maleta:</strong> você recebe, prova e devolve o que não quiser.</p>' : '';
         const titulo = '<h4 class="text-sm font-semibold text-gray-900"><span class="chrome-btn inline-flex w-5 h-5 mr-1.5 rounded-full items-center justify-center text-[10px] font-bold align-[1px]">1</span>Seus modelos</h4>';
         maletaItens.innerHTML = titulo + ajuda + maleta.itens.map((item, idx) => `
@@ -2633,7 +2704,7 @@
               <p class="font-medium text-gray-900 truncate">${escapeHtml(item.nome)}</p>
               <p class="text-sm text-gray-500">${item.precoNormal > item.preco ? `<span data-preco-antes class="line-through text-gray-400 mr-1">${formatarMoeda(item.precoNormal)}</span><span data-preco-promocional class="font-semibold text-pink-600">${formatarMoeda(item.preco)}</span>` : formatarMoeda(item.preco)}</p>
               ${itemEhEncomenda(item) ? '<p class="text-xs font-medium text-blue-700">Finalize o pedido e consulte os prazos</p>'
-                : `<div class="mt-1 inline-flex rounded-lg bg-gray-200 p-0.5 text-xs" role="group" aria-label="Como você quer esta peça">${botaoIntencao(item, 'CONDICIONAL', 'Provar na maleta')}${botaoIntencao(item, 'COMPRA', 'Compra direta')}</div>`}
+                : (typeof MODO_PEDIDO !== 'undefined' && MODO_PEDIDO) ? '' : `<div class="mt-1 inline-flex rounded-lg bg-gray-200 p-0.5 text-xs" role="group" aria-label="Como você quer esta peça">${botaoIntencao(item, 'CONDICIONAL', 'Provar na maleta')}${botaoIntencao(item, 'COMPRA', 'Compra direta')}</div>`}
             </div>
             <button onclick="toggleMaleta(${Number(item.id)})" class="text-red-500 hover:text-red-700 p-1">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
@@ -2918,12 +2989,17 @@
       const resumo = resumoMaleta(maleta.itens);
       const pronta = resumo.prova.length + resumo.compras.length;
 
-      let msg = `*${(globalThis.LOJA?.nome || 'Nix Glasses')} - Novo pedido da maleta*\n\n`;
+      let msg = `*${(globalThis.LOJA?.nome || 'Nix Glasses')} - ${(typeof MODO_PEDIDO !== 'undefined' && MODO_PEDIDO) ? 'Novo pedido' : 'Novo pedido da maleta'}*\n\n`;
       msg += `*Cliente:* ${dados.nome}\n`;
       msg += `*Telefone:* ${dados.telefone}\n`;
       if (dados.email) msg += `*E-mail:* ${dados.email}\n`;
-      msg += `*Endereço:* ${dados.rua}, ${dados.numero} - ${dados.bairro}, ${dados.cidade}\n`;
-      if (dados.complemento) msg += `*Complemento:* ${dados.complemento}\n`;
+      if (dados.forma_entrega === 'RETIRADA') {
+        msg += `📦 Forma: Retirar na loja\n`;
+      } else {
+        if (dados.forma_entrega === 'ENTREGA') msg += `*Forma:* Receber em casa (Entrega)\n`;
+        msg += `*Endereço:* ${dados.rua}, ${dados.numero} - ${dados.bairro}, ${dados.cidade}\n`;
+        if (dados.complemento) msg += `*Complemento:* ${dados.complemento}\n`;
+      }
 
       if (pronta) {
         msg += `\n${linha}\n*PRONTA ENTREGA*\n`;
@@ -2931,7 +3007,10 @@
           msg += `_Para provar em casa:_\n${lista(resumo.prova)}`;
           msg += `Subtotal para provar: ${formatarMoeda(resumo.totalProva)}\n`;
         }
-        if (resumo.compras.length) {
+        if (resumo.compras.length && (typeof MODO_PEDIDO !== 'undefined' && MODO_PEDIDO)) {
+          msg += lista(resumo.compras);
+          msg += `Subtotal: ${formatarMoeda(resumo.totalCompra)}\n`;
+        } else if (resumo.compras.length) {
           if (resumo.prova.length) msg += '\n';
           msg += `_Compra direta:_\n${lista(resumo.compras)}`;
           msg += `Subtotal da compra direta: ${formatarMoeda(resumo.totalCompra)}\n`;
@@ -2967,8 +3046,11 @@
       const complemento = document.getElementById('complementoCliente').value.trim();
       const emailDigitado = document.getElementById('emailCliente').value.trim();
 
-      if (!nome || !telefone || !cep || !numero || !rua) {
-        if (cep && !rua) mostrarEndereco();
+      // Retirar na loja (lojas que não são de óculos): só Nome e WhatsApp são obrigatórios
+      const formaEntrega = formaEntregaEscolhida();
+      const retirada = formaEntrega === 'RETIRADA';
+      if (!nome || !telefone || (!retirada && (!cep || !numero || !rua))) {
+        if (!retirada && cep && !rua) mostrarEndereco();
         mostrarToast(cep && !rua ? 'Confira o CEP ou preencha a rua' : 'Preencha os campos com *', 'error');
         return;
       }
@@ -2990,6 +3072,7 @@
         if (cliente) headers.Authorization = 'Bearer ' + cliente.token;
         const email = cliente ? cliente.email : emailDigitado;
         const contato = { nome, telefone, email, cep, numero, rua, bairro, cidade, complemento };
+        if (formaEntrega) contato.forma_entrega = formaEntrega;
         // Rastreamento do pedido: origem (UTMs), cookies da Meta e o event_id que o
         // generate_lead/purchase do dataLayer e a CAPI do servidor vão usar juntos
         const R = globalThis.NixRastreamento;
@@ -3019,7 +3102,7 @@
         }
 
         // 3. Abre WhatsApp (número higienizado: só dígitos)
-        const mensagem = montarTextoWhatsapp(maleta, { nome, telefone, email, cep, numero, rua, bairro, cidade, complemento });
+        const mensagem = montarTextoWhatsapp(maleta, { nome, telefone, email, cep, numero, rua, bairro, cidade, complemento, forma_entrega: formaEntrega });
         const numeroLimpo = sanitizeWhatsapp(whatsappNumero);
         const url = `https://wa.me/${numeroLimpo}?text=${encodeURIComponent(mensagem)}`;
         

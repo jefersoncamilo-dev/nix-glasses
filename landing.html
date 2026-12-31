@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>temcatalogo · Vitrine de pronta-entrega com pedido no WhatsApp</title>
+  <meta name="description" content="Cadastre o produto uma vez no celular: o temcatalogo gera a arte para seus Stories e o link onde o cliente escolhe e manda o pedido pronto no WhatsApp. Teste 7 dias grátis.">
+  <meta property="og:title" content="temcatalogo: sua loja respondendo na hora no WhatsApp">
+  <meta property="og:description" content="Arte pronta para os Stories e pedido pronto no WhatsApp, sem robô e sem comissão. Teste 7 dias grátis.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#111111">
+  <!-- Página leve de propósito (sem framework, sem fonte de fora): quem chega pelo anúncio
+       no 4G precisa ver a oferta em menos de 2 segundos. O formulário grava o lead em
+       POST /api/lead-cadastro (leads.js) e ele aparece no painel /master/. -->
+  <style>
+    :root { --fundo: #0f0f10; --cartao: #18181b; --borda: #2a2a2e; --texto: #f4f4f5; --suave: #a1a1aa; --verde: #22c55e; --verde-escuro: #16a34a; --amarelo: #facc15; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: var(--fundo); color: var(--texto); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    header { padding: 16px 0; }
+    .marca { font-weight: 800; font-size: 20px; letter-spacing: -0.02em; }
+    .marca span { color: var(--verde); }
+    .hero { padding: 24px 0 40px; display: grid; gap: 32px; }
+    .selo { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: rgba(250,204,21,0.12); color: var(--amarelo); font-size: 13px; font-weight: 600; border: 1px solid rgba(250,204,21,0.3); }
+    h1 { font-size: clamp(28px, 7.4vw, 46px); line-height: 1.12; letter-spacing: -0.02em; margin: 16px 0 16px; font-weight: 800; }
+    h1 em { font-style: normal; color: var(--verde); }
+    .sub { font-size: clamp(16px, 4.2vw, 19px); color: #d4d4d8; margin: 0 0 24px; }
+    .sub strong { color: var(--texto); }
+    .cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 56px; padding: 0 24px; border-radius: 14px; border: 0; background: var(--verde); color: #04130a; font-size: 18px; font-weight: 800; text-decoration: none; cursor: pointer; box-shadow: 0 10px 30px rgba(34,197,94,0.25); transition: transform .15s ease, background .15s ease; }
+    .cta:hover { background: var(--verde-escuro); }
+    .cta:active { transform: scale(0.98); }
+    .cta:disabled { opacity: .6; cursor: wait; }
+    .garantia { margin: 10px 0 0; font-size: 13px; color: var(--suave); text-align: center; }
+    .celular { margin: 0 auto; width: min(300px, 80vw); aspect-ratio: 9 / 16; border-radius: 34px; border: 8px solid #27272a; background: linear-gradient(180deg, #1f2937 0%, #111827 100%); position: relative; overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,0.5); }
+    .celular .story { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 28px 18px; text-align: center; }
+    .celular .loja { font-weight: 800; letter-spacing: .08em; font-size: 13px; }
+    .celular .foto { margin: 16px 0 12px; width: 78%; aspect-ratio: 1; border-radius: 18px; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 72px; }
+    .celular .nome { font-weight: 700; font-size: 15px; }
+    .celular .preco { margin-top: 8px; padding: 6px 18px; border-radius: 999px; background: #fff; color: #111; font-weight: 800; font-size: 20px; }
+    .celular .tam { margin-top: 8px; font-size: 12px; color: #d4d4d8; }
+    .celular .faixa { position: absolute; left: 0; right: 0; bottom: 14%; padding: 8px 6px; background: #fff; color: #111; font-weight: 700; font-size: 11px; }
+    section { padding: 40px 0; }
+    h2 { font-size: clamp(22px, 5.6vw, 32px); line-height: 1.2; margin: 0 0 24px; letter-spacing: -0.01em; }
+    .cartoes { display: grid; gap: 14px; }
+    .cartao { background: var(--cartao); border: 1px solid var(--borda); border-radius: 18px; padding: 20px; }
+    .cartao .icone { font-size: 28px; }
+    .cartao h3 { margin: 8px 0 6px; font-size: 18px; }
+    .cartao p { margin: 0; color: var(--suave); font-size: 15px; }
+    .versus { display: grid; gap: 10px; }
+    .versus .linha { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .versus .ruim, .versus .bom { padding: 14px; border-radius: 14px; font-size: 14px; }
+    .versus .ruim { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25); color: #fca5a5; }
+    .versus .bom { background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.3); color: #bbf7d0; }
+    ol.passos { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; counter-reset: passo; }
+    ol.passos li { counter-increment: passo; display: flex; gap: 14px; align-items: flex-start; background: var(--cartao); border: 1px solid var(--borda); border-radius: 18px; padding: 16px; }
+    ol.passos li::before { content: counter(passo); flex: none; width: 34px; height: 34px; border-radius: 999px; background: var(--verde); color: #04130a; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+    ol.passos strong { display: block; }
+    ol.passos span { color: var(--suave); font-size: 15px; }
+    .planos { display: grid; gap: 16px; }
+    .plano { position: relative; background: var(--cartao); border: 1px solid var(--borda); border-radius: 20px; padding: 22px 20px; display: flex; flex-direction: column; }
+    .plano-vip { border-color: rgba(250,204,21,0.5); box-shadow: 0 0 0 1px rgba(250,204,21,0.2) inset; }
+    .plano-selo { position: absolute; top: -12px; right: 16px; padding: 4px 10px; border-radius: 999px; background: var(--amarelo); color: #111; font-size: 12px; font-weight: 800; }
+    .plano-nome { margin: 0; font-weight: 700; color: var(--suave); font-size: 14px; text-transform: uppercase; letter-spacing: .06em; }
+    .plano-preco { margin: 6px 0 0; font-size: 30px; font-weight: 800; }
+    .plano-preco span { font-size: 14px; font-weight: 500; color: var(--suave); }
+    .plano-depois { margin: 2px 0 12px; color: #d4d4d8; }
+    .plano ul { margin: 0 0 18px; padding-left: 18px; color: #d4d4d8; font-size: 15px; display: grid; gap: 4px; flex: 1; }
+    .cta-plano { font-size: 16px; min-height: 50px; }
+    .plano-vip .cta-plano { background: var(--amarelo); box-shadow: 0 10px 30px rgba(250,204,21,0.2); }
+    .formulario { background: #fff; color: #111; border-radius: 22px; padding: 24px 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.4); }
+    .formulario h2 { color: #111; margin-bottom: 6px; }
+    .formulario .preco { margin: 0 0 18px; color: #52525b; font-size: 15px; }
+    .formulario .preco strong { color: #111; }
+    .campo { margin-bottom: 14px; }
+    .campo label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    .campo input, .campo select { width: 100%; min-height: 50px; padding: 12px 14px; border: 1.5px solid #d4d4d8; border-radius: 12px; font-size: 16px; color: #111; background: #fff; }
+    .campo input:focus, .campo select:focus { outline: none; border-color: var(--verde-escuro); box-shadow: 0 0 0 3px rgba(34,197,94,0.2); }
+    .isca { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
+    .erro { display: none; margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: #fef2f2; color: #b91c1c; font-size: 14px; }
+    .sucesso { display: none; text-align: center; padding: 12px 0; }
+    .sucesso .icone { font-size: 48px; }
+    .sucesso h3 { margin: 8px 0; font-size: 22px; }
+    .sucesso p { margin: 0; color: #52525b; }
+    .letras { font-size: 12px; color: #71717a; margin: 12px 0 0; text-align: center; }
+    footer { padding: 32px 0 48px; color: var(--suave); font-size: 13px; text-align: center; }
+    .barra-fixa { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: rgba(15,15,16,0.92); backdrop-filter: blur(10px); border-top: 1px solid var(--borda); transform: translateY(110%); transition: transform .25s ease; z-index: 10; }
+    .barra-fixa.visivel { transform: translateY(0); }
+    @media (min-width: 860px) {
+      .hero { grid-template-columns: 1.15fr 0.85fr; align-items: center; padding: 48px 0 64px; }
+      .cta { width: auto; }
+      .garantia { text-align: left; }
+      .cartoes { grid-template-columns: repeat(3, 1fr); }
+      .planos { grid-template-columns: 1fr 1fr; }
+      .barra-fixa { display: none; }
+      .grade-form { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .cta, .barra-fixa { transition: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container"><span class="marca">tem<span>catalogo</span></span></div>
+  </header>
+
+  <main>
+    <div class="container hero">
+      <div>
+        <span class="selo">⚡ Para lojas físicas de pronta-entrega</span>
+        <h1>Seu cliente não quer esperar 7 dias de frete pela internet — <em>ele só compra lá porque sua loja demora para responder no WhatsApp.</em></h1>
+        <p class="sub">Cadastre o produto uma vez no celular: o temcatalogo já melhora o brilho da foto, gera a arte pronta para seus Stories e cria o link onde o cliente escolhe o tamanho e manda o pedido pronto para um vendedor humano — sem robô irritante e sem comissão por venda.</p>
+        <a href="#planos" class="cta">Ver os dois jeitos de começar</a>
+        <p class="garantia">Sem cartão de crédito no teste. Sem fidelidade. Sua vitrine no ar hoje.</p>
+      </div>
+      <div class="celular" aria-hidden="true">
+        <div class="story">
+          <span class="loja">SUA LOJA</span>
+          <span class="foto">👗</span>
+          <span class="nome">Vestido Midi Floral</span>
+          <span class="preco">R$ 129,90</span>
+          <span class="tam">Tamanhos: P · M · G</span>
+          <span class="faixa">⚡ Pronta-entrega na loja | Peça pelo link</span>
+        </div>
+      </div>
+    </div>
+
+    <section>
+      <div class="container">
+        <h2>O cliente quer hoje. A Shopee demora 7 dias.</h2>
+        <div class="versus">
+          <div class="linha"><div class="ruim">❌ Frete de 5 a 10 dias no marketplace</div><div class="bom">✅ Pronta-entrega hoje: retira na loja ou recebe rápido</div></div>
+          <div class="linha"><div class="ruim">❌ 30 minutos para mandar foto e preço no WhatsApp</div><div class="bom">✅ Link na hora com fotos, preços e tamanhos</div></div>
+          <div class="linha"><div class="ruim">❌ Robô que irrita o cliente</div><div class="bom">✅ Pedido pronto para um vendedor de verdade fechar</div></div>
+          <div class="linha"><div class="ruim">❌ 15% a 22% de taxa por venda</div><div class="bom">✅ Zero comissão: uma venda paga o mês</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <h2>Cadastra uma vez, divulga e vende todo dia</h2>
+        <div class="cartoes">
+          <div class="cartao"><span class="icone">📲</span><h3>Arte pronta para os Stories</h3><p>Tirou a foto, salvou o produto: o Story, o post do Feed e a legenda com o link saem na hora.</p></div>
+          <div class="cartao"><span class="icone">🛍️</span><h3>Vitrine com link da sua loja</h3><p>O cliente vê o que tem a pronta-entrega, escolhe o tamanho e manda o pedido pronto no WhatsApp.</p></div>
+          <div class="cartao"><span class="icone">💬</span><h3>Atendimento na hora, sem robô</h3><p>A mensagem de saudação do WhatsApp Business já entrega o link. Você só separa e fecha no Pix.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <h2>Como funciona</h2>
+        <ol class="passos">
+          <li><div><strong>Cadastre seus 5 campeões de venda</strong><span>Foto, nome, preço e tamanhos, direto do celular.</span></div></li>
+          <li><div><strong>Poste a arte pronta</strong><span>Baixe o Story e cole a figurinha com o link da sua vitrine.</span></div></li>
+          <li><div><strong>Receba o pedido pronto no WhatsApp</strong><span>Com produto, tamanho e forma de entrega. É só separar.</span></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="planos">
+      <div class="container">
+        <h2>Escolha como começar</h2>
+        <div class="planos">
+          <div class="plano">
+            <p class="plano-nome">Plano Faça Você Mesmo</p>
+            <p class="plano-preco">7 dias grátis</p>
+            <p class="plano-depois">depois <strong>R$ 39,90/mês</strong></p>
+            <ul>
+              <li>Você cadastra os produtos pelo celular</li>
+              <li>Arte pronta para Stories e Feed</li>
+              <li>Pedido pronto no WhatsApp, sem comissão</li>
+            </ul>
+            <a href="#cadastro" class="cta cta-plano" data-modalidade="TESTE_GRATIS">Começar teste grátis</a>
+          </div>
+          <div class="plano plano-vip">
+            <span class="plano-selo">Nós montamos tudo</span>
+            <p class="plano-nome">Setup VIP</p>
+            <p class="plano-preco">R$ 147 <span>taxa única</span></p>
+            <p class="plano-depois"><strong>+ 1º mês grátis</strong></p>
+            <ul>
+              <li>Você manda as fotos por um formulário organizado</li>
+              <li>A gente trata as fotos e monta a vitrine</li>
+              <li>Sua loja pronta em 24h</li>
+            </ul>
+            <a href="#cadastro" class="cta cta-plano" data-modalidade="SETUP_VIP">Quero o Setup VIP</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cadastro">
+      <div class="container grade-form">
+        <div>
+          <h2>Coloque sua vitrine no ar hoje</h2>
+          <p class="sub">Preencha e a gente libera sua loja e te chama no WhatsApp para subir os primeiros produtos com você.</p>
+        </div>
+        <div class="formulario">
+          <form id="formLead" novalidate>
+            <h2>Comece hoje</h2>
+            <p class="preco">Teste grátis: 7 dias, depois <strong>R$ 39,90/mês</strong>. Setup VIP: <strong>R$ 147</strong> uma vez + 1º mês grátis.</p>
+            <p id="erroLead" class="erro" role="alert"></p>
+            <div class="campo">
+              <label for="nomeLoja">Nome da loja</label>
+              <input id="nomeLoja" name="nome_loja" autocomplete="organization" maxlength="100" required placeholder="Ex.: Boutique da Ana">
+            </div>
+            <div class="campo">
+              <label for="whatsappLead">WhatsApp</label>
+              <input id="whatsappLead" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required placeholder="(11) 98888-7777">
+            </div>
+            <div class="campo">
+              <label for="segmentoLead">Segmento</label>
+              <select id="segmentoLead" name="segmento" required>
+                <option value="">Escolha</option>
+                <option value="roupas">Roupas, moda e calçados</option>
+                <option value="geral">Outros (cosméticos, presentes, semijoias...)</option>
+                <option value="oculos">Óculos</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for="modalidadeLead">Modalidade desejada</label>
+              <select id="modalidadeLead" name="modalidade" required>
+                <option value="TESTE_GRATIS">Teste Grátis 7 dias</option>
+                <option value="SETUP_VIP">Setup VIP R$ 147</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for="emailLead">E-mail</label>
+              <input id="emailLead" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" required placeholder="voce@email.com">
+            </div>
+            <!-- Isca para robôs: pessoas não veem nem preenchem este campo -->
+            <div class="isca" aria-hidden="true">
+              <label for="siteLead">Site</label>
+              <input id="siteLead" name="site" tabindex="-1" autocomplete="off">
+            </div>
+            <button type="submit" id="enviarLead" class="cta">Quero minha vitrine grátis</button>
+            <p class="letras">Usamos seus dados só para liberar sua loja e falar com você.</p>
+          </form>
+          <div id="sucessoLead" class="sucesso" role="status">
+            <div class="icone">🎉</div>
+            <h3>Recebemos!</h3>
+            <p>Vamos liberar sua loja e te chamar no WhatsApp em breve.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">temcatalogo · Vitrine de pronta-entrega com pedido no WhatsApp</div>
+  </footer>
+
+  <div class="barra-fixa" id="barraFixa"><a href="#planos" class="cta">Testar 7 dias grátis</a></div>
+
+  <script>
+    (function () {
+      const form = document.getElementById('formLead');
+      const erro = document.getElementById('erroLead');
+      const botao = document.getElementById('enviarLead');
+      const barra = document.getElementById('barraFixa');
+      const cadastro = document.getElementById('cadastro');
+
+      // Barra fixa com o botão no celular, menos quando o formulário já está na tela
+      if ('IntersectionObserver' in window) {
+        let passouTopo = false;
+        let noForm = false;
+        const atualizar = () => barra.classList.toggle('visivel', passouTopo && !noForm);
+        new IntersectionObserver(([e]) => { noForm = e.isIntersecting; atualizar(); }).observe(cadastro);
+        new IntersectionObserver(([e]) => { passouTopo = !e.isIntersecting; atualizar(); }).observe(document.querySelector('.hero .cta'));
+      }
+
+      // Máscara simples do WhatsApp: (11) 98888-7777
+      const fone = document.getElementById('whatsappLead');
+      fone.addEventListener('input', () => {
+        const d = fone.value.replace(/\D/g, '').slice(0, 11);
+        fone.value = d.length > 6 ? `(${d.slice(0, 2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}` : d.length > 2 ? `(${d.slice(0, 2)}) ${d.slice(2)}` : d;
+      });
+
+      // Botão de cada plano já escolhe a modalidade no formulário
+      document.querySelectorAll('[data-modalidade]').forEach((b) => b.addEventListener('click', () => { form.modalidade.value = b.dataset.modalidade; }));
+
+      function mostrarErro(texto) {
+        erro.textContent = texto;
+        erro.style.display = texto ? 'block' : 'none';
+      }
+
+      // UTMs do anúncio (para saber qual campanha trouxe o lead)
+      function origem() {
+        const p = new URLSearchParams(location.search);
+        const o = {};
+        ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach((k) => { if (p.get(k)) o[k] = p.get(k).slice(0, 100); });
+        return o;
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        mostrarErro('');
+        const dados = {
+          nome_loja: form.nome_loja.value.trim(),
+          whatsapp: form.whatsapp.value.trim(),
+          segmento: form.segmento.value,
+          modalidade: form.modalidade.value,
+          email: form.email.value.trim(),
+          site: form.site.value,
+          origem: origem(),
+        };
+        if (dados.nome_loja.length < 2) return mostrarErro('Informe o nome da loja.');
+        const digitos = dados.whatsapp.replace(/\D/g, '');
+        if (digitos.length < 10 || digitos.length > 13) return mostrarErro('Informe o WhatsApp com DDD.');
+        if (!dados.segmento) return mostrarErro('Escolha o segmento da loja.');
+        if (!/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(dados.email)) return mostrarErro('Informe um e-mail válido.');
+        botao.disabled = true;
+        botao.textContent = 'Enviando...';
+        try {
+          const res = await fetch('/api/lead-cadastro', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados) });
+          const corpo = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(corpo.error || 'Não deu certo agora. Tente de novo.');
+          form.style.display = 'none';
+          document.getElementById('sucessoLead').style.display = 'block';
+          barra.remove();
+          if (dados.modalidade === 'SETUP_VIP') document.querySelector('#sucessoLead p').textContent = 'Vamos te chamar no WhatsApp para combinar o Setup VIP e receber as fotos.';
+          if (window.dataLayer) window.dataLayer.push({ event: 'generate_lead', segmento: dados.segmento, modalidade: dados.modalidade });
+        } catch (err) {
+          mostrarErro(err.message || 'Erro de conexão. Tente de novo.');
+        } finally {
+          botao.disabled = false;
+          botao.textContent = 'Quero minha vitrine grátis';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

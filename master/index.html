@@ -47,6 +47,31 @@
     <main class="max-w-5xl mx-auto px-4 py-6">
       <div id="aviso" class="hidden mb-4 text-sm rounded-lg p-3"></div>
       <div id="listaLojas" class="grid gap-4 md:grid-cols-2"></div>
+      <!-- Leads da landing page (temcatalogo.com.br): quem pediu o teste grátis, para liberar a loja -->
+      <section id="secaoLeads" class="mt-10">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-base font-bold text-gray-900">Leads da landing <span id="contagemLeads" class="font-normal text-gray-500"></span></h2>
+          <div class="flex items-center gap-2">
+            <label class="text-sm text-gray-600" for="filtroLeads">Mostrar</label>
+            <select id="filtroLeads" class="text-sm px-2 py-1.5 border border-gray-300 rounded-lg">
+              <option value="abertos">Novos e contatados</option>
+              <option value="">Todos</option>
+              <option value="LIBERADO">Liberados</option>
+              <option value="DESCARTADO">Descartados</option>
+            </select>
+            <button id="btnAtualizarLeads" class="text-sm px-3 py-1.5 rounded-lg border border-gray-300 hover:bg-gray-50">Atualizar</button>
+          </div>
+        </div>
+        <div class="bg-white border border-gray-200 rounded-xl overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-gray-50 text-left text-xs text-gray-500">
+              <tr><th class="px-3 py-2">Quando</th><th class="px-3 py-2">Loja</th><th class="px-3 py-2">WhatsApp</th><th class="px-3 py-2">Segmento</th><th class="px-3 py-2">Modalidade</th><th class="px-3 py-2">E-mail</th><th class="px-3 py-2">Status</th><th class="px-3 py-2"></th></tr>
+            </thead>
+            <tbody id="tabelaLeads" class="divide-y divide-gray-100"></tbody>
+          </table>
+          <p id="leadsVazio" class="hidden p-4 text-sm text-gray-500">Nenhum lead aqui ainda.</p>
+        </div>
+      </section>
       <details class="mt-8 bg-white border border-gray-200 rounded-xl p-4 text-sm text-gray-700">
         <summary class="font-medium cursor-pointer">O que ainda é feito fora daqui</summary>
         <ul class="list-disc pl-5 mt-3 space-y-1">
@@ -206,7 +231,83 @@
       } catch (err) {
         avisar(err.message, 'erro');
       }
+      carregarLeads();
     }
+
+    // ---------- Leads da landing ----------
+    const STATUS_LEAD = { NOVO: 'Novo', CONTATADO: 'Contatado', LIBERADO: 'Liberado', DESCARTADO: 'Descartado' };
+    let leads = [];
+
+    function linhaLead(l) {
+      const quando = new Date(l.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      const fone = String(l.whatsapp || '');
+      const foneVisivel = fone.replace(/^55(\d{2})(\d{4,5})(\d{4})$/, '($1) $2-$3');
+      const opcoes = Object.entries(STATUS_LEAD).map(([v, t]) => `<option value="${v}"${v === l.status ? ' selected' : ''}>${t}</option>`).join('');
+      return `
+        <tr data-lead="${Number(l.id)}">
+          <td class="px-3 py-2 whitespace-nowrap text-gray-500">${esc(quando)}</td>
+          <td class="px-3 py-2 font-medium text-gray-900">${esc(l.nome_loja)}</td>
+          <td class="px-3 py-2 whitespace-nowrap"><a class="text-green-700 hover:underline" href="https://wa.me/${esc(fone)}" target="_blank" rel="noopener">${esc(foneVisivel)}</a></td>
+          <td class="px-3 py-2">${esc(NICHOS[l.segmento] || l.segmento)}</td>
+          <td class="px-3 py-2 whitespace-nowrap">${l.modalidade === 'SETUP_VIP' ? '<span class="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-medium">Setup VIP R$ 147</span>' : '<span class="text-xs text-gray-600">Teste grátis 7 dias</span>'}</td>
+          <td class="px-3 py-2 break-all">${esc(l.email)}</td>
+          <td class="px-3 py-2"><select data-status-lead="${Number(l.id)}" class="text-xs px-2 py-1 border border-gray-300 rounded-lg">${opcoes}</select></td>
+          <td class="px-3 py-2 whitespace-nowrap"><button data-criar-lead="${Number(l.id)}" class="text-xs px-3 py-1.5 rounded-lg bg-gray-900 hover:bg-black text-white">Criar loja</button></td>
+        </tr>`;
+    }
+
+    function desenharLeads() {
+      const filtro = $('filtroLeads').value;
+      const lista = leads.filter((l) => (filtro === 'abertos' ? ['NOVO', 'CONTATADO'].includes(l.status) : !filtro || l.status === filtro));
+      $('tabelaLeads').innerHTML = lista.map(linhaLead).join('');
+      $('leadsVazio').classList.toggle('hidden', lista.length > 0);
+      const novos = leads.filter((l) => l.status === 'NOVO').length;
+      $('contagemLeads').textContent = novos ? `· ${novos} novo(s)` : '';
+    }
+
+    async function carregarLeads() {
+      try {
+        leads = await api('/api/master/leads');
+        desenharLeads();
+      } catch (err) {
+        avisar(err.message, 'erro');
+      }
+    }
+
+    // Identificador sugerido a partir do nome da loja (o master confere antes de salvar)
+    function slugSugerido(nome) {
+      return String(nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+    }
+
+    $('filtroLeads').addEventListener('change', desenharLeads);
+    $('btnAtualizarLeads').addEventListener('click', carregarLeads);
+    $('tabelaLeads').addEventListener('change', async (e) => {
+      const sel = e.target.closest('[data-status-lead]');
+      if (!sel) return;
+      try {
+        await api('/api/master/leads/' + sel.dataset.statusLead, { method: 'PUT', body: JSON.stringify({ status: sel.value }) });
+        const lead = leads.find((l) => String(l.id) === sel.dataset.statusLead);
+        if (lead) lead.status = sel.value;
+        desenharLeads();
+      } catch (err) {
+        avisar(err.message, 'erro');
+      }
+    });
+    // Liberação rápida: abre "Nova loja" já com nome, tipo, identificador e usuário do lead
+    let leadCriando = null;
+    $('tabelaLeads').addEventListener('click', (e) => {
+      const botao = e.target.closest('[data-criar-lead]');
+      if (!botao) return;
+      const lead = leads.find((l) => String(l.id) === botao.dataset.criarLead);
+      if (!lead) return;
+      abrirModal(null);
+      leadCriando = lead;
+      $('fSlug').value = slugSugerido(lead.nome_loja);
+      $('fNome').value = lead.nome_loja;
+      $('fNicho').value = NICHOS[lead.segmento] ? lead.segmento : 'geral';
+      $('fUser').value = lead.email;
+    });
 
     function abrirModal(loja) {
       editando = loja;
@@ -237,6 +338,7 @@
 
     function fecharModal() {
       $('modal').classList.add('hidden');
+      leadCriando = null;
       $('fSenha').value = '';
       $('fBanco').value = '';
     }
@@ -262,6 +364,7 @@
         if (corpo.admin_user === editando.adminUser) delete corpo.admin_user;
       }
       if (!editando || !editando.padrao) corpo.ativo = $('fAtivo').checked;
+      const leadDoForm = editando ? null : leadCriando;
       $('btnSalvar').disabled = true;
       $('btnSalvar').textContent = 'Salvando...';
       try {
@@ -270,6 +373,10 @@
           : await api('/api/master/lojas', { method: 'POST', body: JSON.stringify(corpo) });
         fecharModal();
         avisar(editando ? `Loja "${loja.nome}" salva.` : `Loja "${loja.nome}" criada${loja.endereco ? ' em ' + loja.endereco : ''}.`);
+        // Loja criada a partir de um lead: o lead fica como Liberado
+        if (leadDoForm) {
+          await api('/api/master/leads/' + leadDoForm.id, { method: 'PUT', body: JSON.stringify({ status: 'LIBERADO' }) }).catch(() => {});
+        }
         await carregar();
       } catch (err) {
         $('erroForm').textContent = err.message;
