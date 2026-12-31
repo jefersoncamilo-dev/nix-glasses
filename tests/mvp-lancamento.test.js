@@ -258,10 +258,14 @@ describe('Entrega 6: leads da landing (regras)', () => {
   });
 
   it('landing com a headline, o formulário curto e o honeypot', () => {
-    assert.match(LANDING, /Seu cliente não quer esperar 7 dias de frete pela internet — <span class="continua">ele só compra lá porque sua loja demora para responder no WhatsApp\.<\/span>/);
+    assert.match(LANDING, /<h1>Sua vitrine de pronta-entrega <span>em 10 minutos\.<\/span><\/h1>/);
+    assert.match(LANDING, /--verde: #059669/);
+    assert.match(LANDING, /Cadastra 1 vez, vende no Instagram e WhatsApp/);
+    assert.match(LANDING, /Link direto por produto no Instagram/);
+    assert.doesNotMatch(LANDING, /barra-fixa|position: fixed/, 'nada flutuando por cima da página no celular');
     assert.match(LANDING, /O cliente quer hoje\. Os aplicativos demoram 7 dias\./);
     assert.doesNotMatch(LANDING, /Shopee/i, 'sem nome de concorrente (revisão da Meta)');
-    assert.match(LANDING, /o temcatalogo já melhora o brilho da foto, gera a arte pronta para seus Stories/);
+    assert.match(LANDING, /Cadastre a foto no celular: o sistema gera a arte pronta para seus Stories e o link onde o cliente escolhe o produto e manda o pedido fechado no seu WhatsApp\./);
     assert.match(LANDING, /Plano Faça Você Mesmo/);
     assert.match(LANDING, /Setup VIP/);
     assert.match(LANDING, /Recebemos seu pedido de Setup VIP!/);
@@ -270,7 +274,7 @@ describe('Entrega 6: leads da landing (regras)', () => {
     assert.match(LANDING, /type="radio" name="modalidade" value="TESTE_GRATIS" form="formLead" checked/);
     assert.match(LANDING, /type="radio" name="modalidade" value="SETUP_VIP" form="formLead"/);
     assert.match(LANDING, /R\$ 39,90\/mês/);
-    assert.match(LANDING, /Novo pedido\*/, 'demonstração com a mensagem do WhatsApp');
+    assert.match(LANDING, /Novo pedido\*/, 'simulador com a mensagem do WhatsApp');
     assert.match(LANDING, /📦 Forma: Retirar na loja/);
     for (const campo of ['nome_loja', 'whatsapp', 'segmento', 'modalidade', 'email', 'site']) assert.match(LANDING, new RegExp(`name="${campo}"`));
     for (const seg of ['roupas', 'geral', 'oculos']) assert.match(LANDING, new RegExp(`<option value="${seg}">`));
@@ -398,11 +402,11 @@ describe('servidor: retirada na loja, endereço e landing', () => {
   it('raiz sem loja abre a landing; endereço da loja continua abrindo a vitrine', async () => {
     const raiz = await pedir(srv, 'temcatalogo.com.br', 'GET', '/');
     assert.equal(raiz.status, 200);
-    assert.match(raiz.body, /Seu cliente não quer esperar 7 dias de frete/);
+    assert.match(raiz.body, /Sua vitrine de pronta-entrega/);
     assert.equal((await pedir(srv, 'www.temcatalogo.com.br', 'GET', '/')).status, 200);
     const loja = await pedir(srv, LOJA, 'GET', '/');
     assert.match(loja.body, /id="catalogoGrid"/);
-    assert.doesNotMatch(loja.body, /Seu cliente não quer esperar/);
+    assert.doesNotMatch(loja.body, /Sua vitrine de pronta-entrega <span>/);
     // Na raiz, nada da loja (API, admin) abre
     assert.equal((await pedir(srv, 'temcatalogo.com.br', 'GET', '/api/produtos')).status, 404);
     assert.equal((await pedir(srv, 'temcatalogo.com.br', 'GET', '/admin/')).status, 404);
