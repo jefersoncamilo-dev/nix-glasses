@@ -63,11 +63,18 @@ const PADRAO_NIX = {
   whatsapp: '',
 };
 
-// Textos de partida de uma loja de roupas (só onde a empresa não escreveu os seus).
+// Textos de partida das lojas que não são de óculos (só onde a empresa não escreveu os
+// seus). Loja física: o cliente escolhe na vitrine, manda o pedido pelo WhatsApp e retira
+// na loja ou recebe em casa. Nada de "maleta" ou "prove em casa", que são da Nix.
 const TEXTOS_ROUPAS = {
-  chamada: 'Moda para provar em casa',
-  descricao: 'Escolha as peças e os tamanhos, receba a maleta e prove em casa antes de decidir.',
-  sobre: 'Trabalhamos com o sistema de maleta: você escolhe as peças e os tamanhos, recebe em casa, prova com calma e fica só com o que gostar. O pedido é finalizado pelo WhatsApp.',
+  chamada: 'Moda pronta para você',
+  descricao: 'Escolha as peças e os tamanhos na vitrine e mande o pedido pelo WhatsApp. Retire na loja ou receba em casa.',
+  sobre: 'Escolha as peças e os tamanhos na nossa vitrine e envie o pedido pelo WhatsApp. Um vendedor confirma com você na hora, e você retira na loja ou recebe em casa.',
+};
+const TEXTOS_GERAL = {
+  chamada: 'Escolha seus favoritos',
+  descricao: 'Escolha os produtos na vitrine e mande o pedido pelo WhatsApp. Retire na loja ou receba em casa.',
+  sobre: 'Escolha os produtos na nossa vitrine e envie o pedido pelo WhatsApp. Um vendedor confirma com você na hora, e você retira na loja ou recebe em casa.',
 };
 
 function lojaPadrao(empresa) {
@@ -143,12 +150,19 @@ function montarLoja(empresa, linhas) {
   if (oculosAntigo === '1' || oculosAntigo === '0') loja.nicho = oculosAntigo === '1' ? 'oculos' : 'geral';
   loja.nicho = lerNicho(salvo.get('loja_nicho')) || loja.nicho;
   if (loja.nicho === 'roupas') Object.assign(loja, TEXTOS_ROUPAS);
+  else if (loja.nicho === 'geral' && !empresa.legado) Object.assign(loja, TEXTOS_GERAL);
   for (const campo of Object.keys(CAMPOS_TEXTO)) {
     const v = salvo.get('loja_' + campo);
     if (v) loja[campo] = v;
   }
   loja.oculos = loja.nicho === 'oculos';
   loja.provador = salvo.get('loja_provador') !== '0';
+  // Modo simples (loja_modo_simples, Configurações > Dados da loja): esconde as abas da Nix
+  // (Encomendas, Pedidos do fornecedor, Acessórios, Acerto de Maleta) e troca "maleta"/"prove em
+  // casa" por "pedido"/"vitrine" no painel e na vitrine. Sem escolha salva: ligado nas lojas que
+  // não são de óculos e desligado nas de óculos.
+  const simples = salvo.get('loja_modo_simples');
+  loja.modo_simples = simples === '1' || simples === '0' ? simples === '1' : loja.nicho !== 'oculos';
   for (const aparelho of Object.keys(COLUNAS)) {
     loja['colunas_' + aparelho] = lerColunas(aparelho, salvo.get('loja_colunas_' + aparelho)) || COLUNAS[aparelho].padrao;
   }
@@ -192,6 +206,10 @@ function renderizarPagina(html, loja) {
   // Rastreamento só na vitrine (o painel nunca leva GTM): a vitrine só precisa saber se o
   // servidor repete os eventos na CAPI (nada de token ou segredo aqui).
   if (vitrine) publico.capi = !!loja.capi_ativo;
+  // Modo simples só vai quando foge do padrão do nicho (as páginas da Nix ficam iguais)
+  if (typeof loja.modo_simples === 'boolean' && loja.modo_simples !== (loja.nicho !== 'oculos')) publico.modo_simples = loja.modo_simples;
+  // Painel: endereço público da loja (link do produto nas legendas e script do WhatsApp)
+  if (loja.endereco) publico.endereco = loja.endereco;
   // A grade da vitrine já sai com as colunas da loja (sem pular de 3 para outro número)
   const c = colunasVitrine(loja);
   const estilo = vitrine

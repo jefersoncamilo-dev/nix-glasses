@@ -1080,6 +1080,21 @@
           <button id="btnSalvarWhatsapp" class="bg-orange-500 hover:bg-orange-600 text-white px-6 py-2 rounded-lg font-medium transition-colors">Salvar</button>
         </div>
 
+        <!-- Passo final: mensagem de saudação do WhatsApp Business com o link da vitrine (sem robô).
+             O texto sai preenchido com o endereço da loja (mvp-lojista.js). -->
+        <div id="cardScriptWhatsapp" class="bg-white rounded-xl border-2 border-green-200 p-6 max-w-xl mt-6">
+          <p class="text-xs font-semibold uppercase tracking-wide text-green-700 mb-1">Passo final</p>
+          <h4 class="text-base font-semibold text-gray-900 mb-1">Passo Final: Ative o Atendimento Instantâneo (Sem Robô)</h4>
+          <p class="text-sm text-gray-600 mb-3">Quem chamar a loja no WhatsApp recebe na hora o link da vitrine. O cliente escolhe por lá e o pedido chega pronto para um vendedor de verdade responder.</p>
+          <label for="scriptWhatsapp" class="sr-only">Texto da mensagem de saudação</label>
+          <textarea id="scriptWhatsapp" rows="8" readonly class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-800 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-green-500"></textarea>
+          <div class="mt-3 flex flex-wrap items-center gap-3">
+            <button type="button" id="btnCopiarScript" class="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-lg font-medium transition-colors">Copiar Texto</button>
+            <span id="scriptCopiado" class="hidden text-sm text-green-700 font-medium">Copiado!</span>
+          </div>
+          <p class="mt-3 text-sm text-gray-700"><strong>Onde colar:</strong> abra o <strong>WhatsApp Business</strong> &gt; <strong>Ferramentas Comerciais</strong> &gt; <strong>Mensagem de Saudação</strong>, ative, cole o texto e salve.</p>
+        </div>
+
         <!-- Dados da loja: nome, textos da vitrine, logo e recursos -->
         <div class="bg-white rounded-xl border border-gray-200 p-6 max-w-xl mt-6">
           <h4 class="text-base font-semibold text-gray-900 mb-1">Dados da loja</h4>
@@ -1159,6 +1174,16 @@
                 <span>
                   <span class="block text-sm font-medium text-gray-700">Provador Virtual ligado</span>
                   <span class="block text-xs text-gray-500 mt-0.5">Desligado, some da vitrine o card do Provador Virtual, o pop-up e o botão "Provar virtualmente" nos detalhes. As fotos (inclusive a foto 4 do provador) continuam salvas: é só ligar de novo.</span>
+                </span>
+              </label>
+            </div>
+            <!-- Modo simples: esconde as abas da Nix e troca "maleta" por "pedido" (mvp-lojista.js) -->
+            <div>
+              <label class="flex items-start gap-3 cursor-pointer">
+                <input type="checkbox" id="loja_modo_simples" class="mt-1 h-4 w-4 accent-orange-500">
+                <span>
+                  <span class="block text-sm font-medium text-gray-700">Modo simples</span>
+                  <span class="block text-xs text-gray-500 mt-0.5">Esconde as abas Encomendas, Pedidos do fornecedor, Acessórios e Acerto de Maleta, e troca "maleta" e "prove em casa" por "pedido" e "vitrine" no painel e na vitrine. Os dados dessas telas continuam guardados: é só desmarcar para voltar.</span>
                 </span>
               </label>
             </div>
@@ -1753,11 +1778,17 @@
           <p class="text-xs text-gray-500 mb-2">A foto 1 é a capa do produto na vitrine: use a foto com a modelo ou a foto principal. Arraste várias fotos de uma vez para cá: elas ocupam as posições livres, em ordem.</p>
           <p data-so-nicho="oculos" class="text-xs text-gray-500 mb-2">A foto 4 é só do Provador Virtual: quem visita o site vê as fotos 1 a 3, nunca a 4. Use o óculos de frente, em PNG de fundo transparente e recortado rente à armação (fundo branco liso também funciona, ele é removido na hora). Sem a foto 4, o óculos não aparece no provador. Arrastar várias fotos preenche só as fotos 1 a 3.</p>
           <p id="avisoFotosModelo" class="hidden text-xs text-orange-800 bg-orange-50 border border-orange-200 rounded-lg px-3 py-2 mb-2"></p>
+          <!-- A foto ganha luz e nitidez ao enviar (prepararImagem) -->
+          <p id="dicaFotoLuz" class="text-xs text-gray-600 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-2">💡 Tire a foto perto da luz (sem zoom) — o sistema ajusta o brilho automaticamente.</p>
           <div id="slotsFotos" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
           <input type="file" id="imagemCamera" accept="image/*" capture="environment" class="hidden">
         </div>
         <div class="pt-4 border-t border-gray-200 flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-0 sm:space-x-3">
           <button type="button" id="cancelarModal" class="w-full sm:w-auto px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">Cancelar</button>
+          <!-- Produto já salvo: arte para Story/Feed e legenda (gerador-arte.js) -->
+          <button type="button" id="btnGerarStoryModal" class="hidden w-full sm:w-auto px-4 py-2 border border-orange-300 text-orange-700 rounded-lg hover:bg-orange-50 font-medium transition-colors">📲 Gerar Post e Story</button>
+          <!-- Cadastro express (lojas que não são de óculos): salva e já abre o gerador -->
+          <button type="button" id="btnSalvarGerarStory" class="hidden w-full sm:w-auto px-4 py-2 border border-orange-500 text-orange-700 rounded-lg hover:bg-orange-50 font-medium transition-colors">Salvar e Gerar Story</button>
           <button type="submit" class="w-full sm:w-auto bg-orange-500 hover:bg-orange-600 text-white px-6 py-2 rounded-lg font-medium transition-colors">Salvar</button>
         </div>
       </form>
@@ -4421,6 +4452,7 @@
           <td class="hidden sm:table-cell px-4 sm:px-6 py-4 text-gray-900 font-medium">${item.cores.reduce((t, c) => t + (Number(c.vezes_em_maleta) || 0), 0)}</td>
           <td class="px-4 sm:px-6 py-4">
             <div class="flex items-center space-x-1">
+              <button onclick="abrirGeradorArte(${Number(p.id)})" class="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors" title="📲 Gerar Post e Story" aria-label="Gerar Post e Story"><span aria-hidden="true">📲</span></button>
               <button onclick="editarProduto(${Number(p.id)})" class="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors" title="Editar o modelo (ou toque numa cor para editar só ela)"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button>
               ${botaoLinkFornecedor(p.link_fornecedor)}
               ${botaoArquivar(item.cores)}
@@ -4464,6 +4496,7 @@
           <td class="hidden sm:table-cell px-4 sm:px-6 py-4 text-gray-900 font-medium">${Number(p.vezes_em_maleta) || 0}</td>
           <td class="px-4 sm:px-6 py-4">
             <div class="flex items-center space-x-1">
+              <button onclick="abrirGeradorArte(${Number(p.id)})" class="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors" title="📲 Gerar Post e Story" aria-label="Gerar Post e Story"><span aria-hidden="true">📲</span></button>
               <button onclick="editarProduto(${Number(p.id)})" class="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors" title="Editar"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button>
               ${botaoLinkFornecedor(p.link_fornecedor)}
               <button onclick="abrirReposicao(${Number(p.id)})" class="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors" title="Registrar reposição / histórico de compras"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg></button>
@@ -4732,9 +4765,25 @@
     // e foto de celular com 4-8 MB vira ~200-400 KB sem perda visível na vitrine.
     // Também converte formatos que o servidor não aceita (ex.: HEIC do iPhone) para JPEG.
     const LADO_MAX_IMAGEM = 1600;
-    async function prepararImagem(file) {
+    // Luz e nitidez um pouco melhores em toda foto de produto (foto de celular costuma sair
+    // escura), em todas as lojas. Ficam de fora as imagens de anúncio e a foto 4 do Provador
+    // Virtual (PNG recortado, que não pode ganhar fundo nem mudar de cor).
+    const FILTRO_FOTO = 'brightness(1.06) contrast(1.08) saturate(1.05)';
+    // Mesmo filtro pixel a pixel, para o Safari do iPhone, que não tem ctx.filter
+    function filtrarPixels(ctx, w, h) {
+      const img = ctx.getImageData(0, 0, w, h);
+      const d = img.data;
+      for (let i = 0; i < d.length; i += 4) {
+        let r = d[i] * 1.06, g = d[i + 1] * 1.06, b = d[i + 2] * 1.06;
+        r = (r - 127.5) * 1.08 + 127.5; g = (g - 127.5) * 1.08 + 127.5; b = (b - 127.5) * 1.08 + 127.5;
+        const cinza = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        d[i] = cinza + (r - cinza) * 1.05; d[i + 1] = cinza + (g - cinza) * 1.05; d[i + 2] = cinza + (b - cinza) * 1.05;
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+    async function prepararImagem(file, { melhorar = true } = {}) {
       const aceito = ['image/jpeg', 'image/png', 'image/webp'].includes(file.type);
-      if (aceito && file.size <= 400 * 1024) return file;
+      if (aceito && file.size <= 400 * 1024 && !melhorar) return file;
       try {
         const bitmap = await createImageBitmap(file);
         const escala = Math.min(1, LADO_MAX_IMAGEM / Math.max(bitmap.width, bitmap.height));
@@ -4744,10 +4793,17 @@
         const ctx = canvas.getContext('2d');
         ctx.fillStyle = '#fff'; // PNG com transparência não fica com fundo preto no JPEG
         ctx.fillRect(0, 0, canvas.width, canvas.height);
+        let filtrar = false;
+        if (melhorar) {
+          ctx.filter = FILTRO_FOTO;
+          filtrar = ctx.filter !== FILTRO_FOTO; // sem suporte: filtro pixel a pixel depois
+        }
         ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        if (melhorar) ctx.filter = 'none';
+        if (filtrar) filtrarPixels(ctx, canvas.width, canvas.height);
         bitmap.close?.();
         const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
-        if (!blob || (aceito && blob.size >= file.size)) return file;
+        if (!blob || (aceito && !melhorar && blob.size >= file.size)) return file;
         return new File([blob], 'foto.jpg', { type: 'image/jpeg' });
       } catch (err) {
         console.warn('Não foi possível reduzir a imagem; enviando original.', err);
@@ -4778,6 +4834,8 @@
 
     function aplicarNichoPainel() {
       const nicho = nichoPainel();
+      // Modo simples (abas e textos) das lojas que não são de óculos: mvp-lojista.js
+      globalThis.MVP?.aplicarModo?.(nicho);
       document.querySelectorAll('[data-so-nicho]').forEach(el => el.classList.toggle('hidden', el.dataset.soNicho !== nicho));
       document.querySelectorAll('[data-rotulo]').forEach(el => { el.textContent = rotulosPainel()[el.dataset.rotulo]; });
       Object.entries(EXEMPLOS_PAINEL[nicho]).forEach(([id, exemplo]) => { const el = document.getElementById(id); if (el) el.placeholder = exemplo; });
@@ -5118,6 +5176,7 @@
       document.getElementById('importarStatus').textContent = 'Preenche nome fornec., custo, código, link e as especificações da descrição (medidas, material, formato...). Confira antes de salvar.';
       modalProduto.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
+      globalThis.MVP?.modalAberto?.(produto);
     }
 
     // Sob Encomenda no formulário: explica que vende pelo estoque do fornecedor, mostra quanto
@@ -5701,6 +5760,8 @@
     formProduto.addEventListener('submit', async (e) => {
       e.preventDefault();
       const id = document.getElementById('produtoId').value;
+      // Cadastro express: SKU e custo em branco ganham valor (mvp-lojista.js)
+      globalThis.MVP?.antesDeSalvar?.(id);
       const permissaoPasta = !id && imagemImportada ? pedirPermissaoPasta() : Promise.resolve(false);
       const formData = new FormData();
       ['nome', 'codigo_sku', 'preco_custo', 'preco_venda', 'formato', 'estilo', 'cor_armacao', 'estoque', 'disponibilidade'].forEach(field => {
@@ -5751,7 +5812,7 @@
       }
       for (let i = 0; i < MAX_FOTOS; i++) {
         const file = slotsFotos[i]?.file;
-        if (file) formData.append(`foto${i + 1}`, await prepararImagem(file));
+        if (file) formData.append(`foto${i + 1}`, await prepararImagem(file, { melhorar: !(i === 3 && nichoPainel() === 'oculos') }));
       }
       // Fotos já salvas que continuam (null = posição vazia ou removida)
       formData.append('fotos_manter', JSON.stringify(slotsFotos.map(s => (s.file ? null : s.url))));
@@ -5835,7 +5896,7 @@
           }
           mostrarToast(`Produto atualizado e ${corpo.produtos.length} cor(es) incluída(s)!`);
           fecharModal();
-          carregarProdutos();
+          globalThis.MVP?.depoisDeSalvar?.(Number(id), carregarProdutos());
           return;
         }
         mostrarToast(id ? (modelo && modelo.length > 1 ? `Produto atualizado com ${modelo.length} cores!` : 'Produto atualizado!') : Array.isArray(salvo.produtos) ? `${salvo.produtos.length} ${formData.has('cores') ? 'cores' : 'tamanhos'} cadastrad${formData.has('cores') ? 'a' : 'o'}s!` : 'Produto criado!');
@@ -5845,7 +5906,8 @@
         const arquivoFoto = slotsFotos.some(sl => sl.file && sl.file === fotoImportada) ? fotoImportada : null;
         fecharModal();
         if (foto) baixarFotoComSku(foto, skuFoto, await permissaoPasta, arquivoFoto);
-        carregarProdutos();
+        // Botão "📲 Gerar Post e Story" logo depois de salvar (e o gerador direto no "Salvar e Gerar Story")
+        globalThis.MVP?.depoisDeSalvar?.(Number(id || salvo.id), carregarProdutos());
       } catch (err) {
         console.error(err);
         mostrarToast(err.message, 'error');
@@ -7856,6 +7918,8 @@
       document.querySelectorAll('[data-campo-loja]').forEach(el => { el.value = loja[el.dataset.campoLoja] || ''; });
       document.getElementById('loja_nicho').value = loja.nicho || (loja.oculos ? 'oculos' : 'geral');
       document.getElementById('loja_provador').checked = loja.provador !== false;
+      document.getElementById('loja_modo_simples').checked = loja.modo_simples === true;
+      if (globalThis.LOJA && typeof loja.modo_simples === 'boolean') globalThis.LOJA.modo_simples = loja.modo_simples;
       document.getElementById('loja_colunas_celular').value = String(loja.colunas_celular || 3);
       document.getElementById('loja_colunas_computador').value = String(loja.colunas_computador || 4);
       if (globalThis.LOJA) globalThis.LOJA.provador = loja.provador !== false;
@@ -7866,6 +7930,7 @@
         aplicarNichoPainel();
       }
       mostrarLogoLoja(loja.logo);
+      globalThis.MVP?.lojaCarregada?.(loja);
     }
 
     async function respostaLoja(res) {
@@ -7888,6 +7953,7 @@
       const corpo = { nicho: document.getElementById('loja_nicho').value };
       // A chave só vale para loja de óculos (nos outros tipos fica escondida e não muda)
       if (corpo.nicho === 'oculos') corpo.provador = document.getElementById('loja_provador').checked;
+      corpo.modo_simples = document.getElementById('loja_modo_simples').checked;
       corpo.colunas_celular = Number(document.getElementById('loja_colunas_celular').value);
       corpo.colunas_computador = Number(document.getElementById('loja_colunas_computador').value);
       document.querySelectorAll('[data-campo-loja]').forEach(el => { corpo[el.dataset.campoLoja] = el.value; });
@@ -9177,7 +9243,7 @@
       fd.append('ativo', document.getElementById('anuncioAtivo').checked ? 'true' : 'false');
       // O selo fica em PNG (mantém o fundo transparente); a imagem do pop-up é reduzida como as fotos
       if (formAnuncio.selo) fd.append('selo', formAnuncio.selo);
-      if (formAnuncio.imagem) fd.append('imagem', await prepararImagem(formAnuncio.imagem));
+      if (formAnuncio.imagem) fd.append('imagem', await prepararImagem(formAnuncio.imagem, { melhorar: false }));
       if (id && formAnuncio.removerSelo) fd.append('remover_selo', 'true');
       if (id && formAnuncio.removerImagem) fd.append('remover_imagem', 'true');
       try {
@@ -10323,5 +10389,9 @@
       if (podeArea('encomendas') || podeArea('pedidos')) carregarEncomendas();
     });
   </script>
+  <!-- Gerador de Post e Story (canvas), modo simples das lojas que não são de óculos e o
+       script do WhatsApp Business. Ver os comentários de cada arquivo. -->
+  <script src="/admin/gerador-arte.js"></script>
+  <script src="/admin/mvp-lojista.js"></script>
 </body>
 </html>

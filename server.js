@@ -21,6 +21,7 @@ const anuncios = require('./anuncios');
 const rastreamento = require('./rastreamento');
 const origens = require('./origens');
 const filaEncomendas = require('./fila-encomendas');
+const leads = require('./leads');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -90,6 +91,46 @@ app.use((req, res, next) => {
   if (req.path === '/' && MASTER_DOMINIOS.includes(normalizarHost(req.hostname))) return res.redirect(302, '/master/');
   masterRouter(req, res, next);
 });
+// Landing page de captação na raiz (temcatalogo.com.br): só quando nenhuma loja é dona do
+// endereço. Uma loja cadastrada com a raiz continua abrindo como sempre. Ver leads.js.
+const LANDING_DOMINIOS = leads.lerDominiosLanding(process.env.LANDING_DOMINIOS);
+const landingRouter = express.Router({ strict: true });
+const limiteLeads = leads.criarLimitador({ max: 5, janelaMs: 60 * 60 * 1000 });
+let cacheLanding = null;
+landingRouter.get(['/', '/index.html'], (req, res, next) => {
+  try {
+    if (!cacheLanding) cacheLanding = fs.readFileSync(path.join(__dirname, 'landing.html'), 'utf8');
+    res.set('Cache-Control', 'no-cache').type('html').send(cacheLanding);
+  } catch (err) {
+    next(err);
+  }
+});
+landingRouter.post('/api/lead-cadastro', async (req, res) => {
+  if (!limiteLeads(leads.ipDaRequisicao(req))) {
+    return res.status(429).json({ error: 'Muitos envios deste aparelho. Tente de novo mais tarde ou fale com a gente no WhatsApp.' });
+  }
+  const { spam, erro, lead } = leads.lerLead(req.body);
+  // Honeypot preenchido: responde como sucesso, sem gravar (o robô não aprende a desviar)
+  if (spam) return res.status(201).json({ ok: true });
+  if (erro) return res.status(400).json({ error: erro });
+  if (!poolCadastro) return res.status(503).json({ error: 'Cadastro indisponível no momento. Tente de novo em instantes.' });
+  try {
+    await poolCadastro.query(
+      'INSERT INTO leads_cadastro (nome_loja, whatsapp, segmento, modalidade, email, origem) VALUES ($1, $2, $3, $4, $5, $6)',
+      [lead.nome_loja, lead.whatsapp, lead.segmento, lead.modalidade, lead.email, JSON.stringify(lead.origem)]
+    );
+    console.log(`[leads] Novo lead: ${lead.segmento}, ${lead.modalidade}`);
+    res.status(201).json({ ok: true });
+  } catch (err) {
+    console.error('[leads] Erro ao salvar lead:', err);
+    res.status(500).json({ error: 'Não consegui salvar agora. Tente de novo em instantes.' });
+  }
+});
+app.use((req, res, next) => {
+  const h = normalizarHost(req.hostname);
+  if (!LANDING_DOMINIOS.includes(h) || empresaDoHost(EMPRESAS, h)) return next();
+  landingRouter(req, res, next);
+});
 app.use(escolherEmpresa);
 
 // Dados da loja (nome, textos, logo, recursos) por empresa, guardados em memória
@@ -121,13 +162,22 @@ async function servirPagina(req, res, next) {
   if (!arquivo) return next();
   try {
     if (!cachePaginas.has(arquivo)) cachePaginas.set(arquivo, fs.readFileSync(path.join(__dirname, arquivo), 'utf8'));
-    const html = renderizarPagina(cachePaginas.get(arquivo), await lojaDaEmpresa(req.empresa));
+    const loja = await lojaDaEmpresa(req.empresa);
+    // Endereço público da loja (link do produto na legenda do gerador de posts e no
+    // script do WhatsApp). Só no painel: a vitrine já sabe onde está.
+    const html = renderizarPagina(cachePaginas.get(arquivo), arquivo.startsWith('admin/') ? { ...loja, endereco: enderecoPublico(req) } : loja);
     res.set('Cache-Control', 'no-cache').type('html').send(html);
   } catch (err) {
     next(err);
   }
 }
 app.get([...PAGINAS.keys()], servirPagina);
+
+// Endereço da loja para o cliente: o do cadastro (domínio próprio ou <slug>.temcatalogo.com.br)
+// ou, sem ele, o endereço por onde o painel foi aberto.
+function enderecoPublico(req) {
+  return master.enderecoDaLoja(req.empresa, req.hostname) || normalizarHost(req.hostname);
+}
 
 // Logo: a enviada no painel (no banco da empresa) ou, na empresa padrão, o logo.png do repositório.
 // Os ícones do navegador (favicon) são os da Nix: as outras empresas ficam sem.
@@ -1118,7 +1168,15 @@ async function tirarDaMaleta(db, produtoId, pedidoId) {
 // nunca vêm do navegador). Sinal = 50% por item, arredondado como na vitrine.
 // intencoes: Map produto_id -> 'COMPRA' | 'CONDICIONAL' escolhido no carrinho.
 // Sob encomenda é sempre ENCOMENDA; pronta entrega sem escolha vai para a maleta.
-function montarPedido(produtos, contato, intencoes = new Map()) {
+// Forma de entrega escolhida no checkout: RETIRADA (retirar na loja, endereço opcional) ou
+// ENTREGA (receber em casa). null = sem escolha (pedidos de antes), como sempre foi.
+const FORMAS_ENTREGA = ['RETIRADA', 'ENTREGA'];
+function lerFormaEntrega(contato) {
+  const f = contato && typeof contato === 'object' ? contato.forma_entrega : null;
+  return FORMAS_ENTREGA.includes(f) ? f : null;
+}
+
+function montarPedido(produtos, contato, intencoes = new Map(), { retirada = false } = {}) {
   const c = contato && typeof contato === 'object' ? contato : {};
   const centavos = v => Math.round(Number(v) * 100);
   const itens = produtos.map(p => {
@@ -1146,6 +1204,8 @@ function montarPedido(produtos, contato, intencoes = new Map()) {
   let endereco = [rua && numero ? `${rua}, ${numero}` : rua || numero, bairro, cidade].filter(Boolean).join(' - ');
   if (complemento) endereco += ` (${complemento})`;
   if (cep) endereco += ` CEP ${cep}`;
+  // Retirar na loja: o painel mostra a forma no lugar do endereço (o que foi digitado vai junto)
+  if (retirada) endereco = endereco.trim() ? `Retirar na loja (${endereco.trim()})` : 'Retirar na loja';
   return {
     nome: textoCurto(c.nome, 100),
     telefone: textoCurto(c.telefone, 30),
@@ -1374,6 +1434,7 @@ async function startServer() {
     if (igual) throw new Error(`PLATAFORMA_DATABASE_URL é o banco da loja "${igual.slug}": a plataforma precisa de um banco só dela`);
     poolCadastro = criarPool(PLATAFORMA_DATABASE_URL);
     await master.criarTabelaMaster(poolCadastro);
+    await leads.criarTabelaLeads(poolCadastro);
     await importarDoRender(poolCadastro);
     const { rows: linhasMaster } = await poolCadastro.query('SELECT * FROM master_lojas ORDER BY created_at, slug');
     EMPRESAS.push(...master.mesclarEmpresas([], linhasMaster, decifrarBanco));
@@ -1385,6 +1446,7 @@ async function startServer() {
     const padrao = EMPRESAS_ENV[0];
     padrao.pool = await conectarBanco(padrao.slug, padrao.databaseUrl);
     await master.criarTabelaMaster(padrao.pool);
+    await leads.criarTabelaLeads(padrao.pool);
     poolCadastro = padrao.pool;
     const { rows: linhasMaster } = await padrao.pool.query('SELECT * FROM master_lojas ORDER BY created_at, slug');
     EMPRESAS.push(...master.mesclarEmpresas(EMPRESAS_ENV, linhasMaster, decifrarBanco));
@@ -2468,6 +2530,11 @@ async function startServer() {
     const urlPagina = typeof (req.body && req.body.rastreamento && req.body.rastreamento.url) === 'string' ? req.body.rastreamento.url : '';
     // Token do navegador ("lembrar meus dados"): o mesmo das compras anteriores ou um novo
     const visitante = rastreamento.lerTokenVisitante(req.body && req.body.visitante) || rastreamento.novoTokenVisitante();
+    // Retirar na loja: endereço opcional, Nome e WhatsApp obrigatórios
+    const retirada = lerFormaEntrega(contato) === 'RETIRADA';
+    if (retirada && (!textoCurto(contato.nome, 100) || !textoCurto(contato.telefone, 30))) {
+      return res.status(400).json({ error: 'Para retirar na loja, informe nome e WhatsApp' });
+    }
     const emailContato = contato && typeof contato.email === 'string' && /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(contato.email.trim()) && contato.email.trim().length <= 254
       ? contato.email.trim().toLowerCase() : '';
 
@@ -2492,7 +2559,7 @@ async function startServer() {
           (await client.query('SELECT id, email FROM clientes WHERE id = $1', [clienteId])).rows;
         const ordem = new Map(idsOk.map((id, i) => [id, i]));
         const linhas = [...result.rows].sort((a, b) => ordem.get(a.id) - ordem.get(b.id));
-        const p = montarPedido(linhas, contato, intencoes);
+        const p = montarPedido(linhas, contato, intencoes, { retirada });
         const { rows } = await client.query(
           `INSERT INTO pedidos (cliente_id, nome, telefone, email, endereco, itens, total_prova, total_compra, total_encomendas, sinal, total, rastreamento, visitante_token)
            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING id, status, email`,
@@ -3382,7 +3449,7 @@ async function startServer() {
   // ---------- Dados da loja (nome, textos da vitrine, logo, recursos) ----------
   async function handleGetLoja(req, res) {
     try {
-      res.json(await lojaDaEmpresa(req.empresa));
+      res.json({ ...(await lojaDaEmpresa(req.empresa)), endereco: enderecoPublico(req) });
     } catch (err) {
       console.error(err);
       res.status(500).json({ error: 'Erro ao buscar dados da loja' });
@@ -3421,6 +3488,10 @@ async function startServer() {
     }
     if (nicho) pares.push(['loja_nicho', nicho], ['loja_oculos', nicho === 'oculos' ? '1' : '0']);
     // Provador Virtual ligado/desligado (só esconde da vitrine; as fotos ficam)
+    if (corpo.modo_simples !== undefined) {
+      if (typeof corpo.modo_simples !== 'boolean') return res.status(400).json({ error: 'Campo "modo_simples" inválido' });
+      pares.push(['loja_modo_simples', corpo.modo_simples ? '1' : '0']);
+    }
     if (corpo.provador !== undefined) {
       if (typeof corpo.provador !== 'boolean') return res.status(400).json({ error: 'Campo "provador" inválido' });
       pares.push(['loja_provador', corpo.provador ? '1' : '0']);
@@ -3445,7 +3516,7 @@ async function startServer() {
     try {
       await salvarConfiguracoes(req.db, pares);
       cacheLoja.delete(req.empresa.slug);
-      res.json(await lojaDaEmpresa(req.empresa));
+      res.json({ ...(await lojaDaEmpresa(req.empresa)), endereco: enderecoPublico(req) });
     } catch (err) {
       console.error(err);
       res.status(500).json({ error: 'Erro ao salvar dados da loja' });
@@ -3639,7 +3710,7 @@ async function startServer() {
       if (anterior) await client.query('DELETE FROM imagens WHERE id = $1', [anterior]);
       await client.query('COMMIT');
       cacheLoja.delete(req.empresa.slug);
-      res.json(await lojaDaEmpresa(req.empresa));
+      res.json({ ...(await lojaDaEmpresa(req.empresa)), endereco: enderecoPublico(req) });
     } catch (err) {
       if (client) await client.query('ROLLBACK').catch(() => {});
       console.error(err);
@@ -3655,7 +3726,7 @@ async function startServer() {
       await req.db.query(`DELETE FROM configuracoes WHERE chave = 'loja_logo'`);
       if (anterior) await req.db.query('DELETE FROM imagens WHERE id = $1', [anterior]);
       cacheLoja.delete(req.empresa.slug);
-      res.json(await lojaDaEmpresa(req.empresa));
+      res.json({ ...(await lojaDaEmpresa(req.empresa)), endereco: enderecoPublico(req) });
     } catch (err) {
       console.error(err);
       res.status(500).json({ error: 'Erro ao remover a logo' });
@@ -4721,6 +4792,33 @@ async function startServer() {
   masterRouter.put('/api/master/lojas/:slug', requireMaster, handleUpdateLojaMaster);
   masterRouter.delete('/api/master/lojas/:slug', requireMaster, handleDeleteLojaMaster);
   masterRouter.post('/api/master/lojas/:slug/acesso', requireMaster, handleAcessoLojaMaster);
+
+  // Leads da landing page (temcatalogo.com.br): lista e status para a liberação rápida
+  masterRouter.get('/api/master/leads', requireMaster, async (req, res) => {
+    try {
+      const { rows } = await poolCadastro.query(
+        'SELECT id, nome_loja, whatsapp, segmento, modalidade, email, status, origem, created_at FROM leads_cadastro ORDER BY created_at DESC, id DESC LIMIT 500'
+      );
+      res.json(rows);
+    } catch (err) {
+      falhaMaster(res, 'listar os leads')(err);
+    }
+  });
+  masterRouter.put('/api/master/leads/:id', requireMaster, async (req, res) => {
+    const id = Number(req.params.id);
+    const status = leads.lerStatusLead(req.body && req.body.status);
+    if (!Number.isInteger(id) || id <= 0 || id >= 2 ** 31) return res.status(400).json({ error: 'Lead inválido' });
+    if (!status) return res.status(400).json({ error: 'Status inválido' });
+    try {
+      const { rows } = await poolCadastro.query(
+        'UPDATE leads_cadastro SET status = $2, updated_at = CURRENT_TIMESTAMP WHERE id = $1 RETURNING id, status', [id, status]
+      );
+      if (!rows.length) return res.status(404).json({ error: 'Lead não encontrado' });
+      res.json(rows[0]);
+    } catch (err) {
+      falhaMaster(res, 'salvar o lead')(err);
+    }
+  });
 
   // ---------- Login admin (público; demais /api/admin exigem Bearer) ----------
   app.post('/api/admin/login', handleLogin);
