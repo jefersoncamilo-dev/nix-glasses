@@ -319,7 +319,10 @@
           form.style.display = 'none';
           document.getElementById('sucessoLead').style.display = 'block';
           barra.remove();
-          if (dados.modalidade === 'SETUP_VIP') document.querySelector('#sucessoLead p').textContent = 'Vamos te chamar no WhatsApp para combinar o Setup VIP e receber as fotos.';
+          if (dados.modalidade === 'SETUP_VIP') {
+            document.querySelector('#sucessoLead h3').textContent = 'Recebemos seu pedido de Setup VIP!';
+            document.querySelector('#sucessoLead p').textContent = 'Nossa equipe vai te chamar no WhatsApp em instantes com o link para você enviar as fotos dos seus produtos.';
+          }
           if (window.dataLayer) window.dataLayer.push({ event: 'generate_lead', segmento: dados.segmento, modalidade: dados.modalidade });
         } catch (err) {
           mostrarErro(err.message || 'Erro de conexão. Tente de novo.');

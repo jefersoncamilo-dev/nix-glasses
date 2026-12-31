@@ -262,6 +262,8 @@ describe('Entrega 6: leads da landing (regras)', () => {
     assert.match(LANDING, /o temcatalogo já melhora o brilho da foto, gera a arte pronta para seus Stories/);
     assert.match(LANDING, /Plano Faça Você Mesmo/);
     assert.match(LANDING, /Setup VIP/);
+    assert.match(LANDING, /Recebemos seu pedido de Setup VIP!/);
+    assert.match(LANDING, /Nossa equipe vai te chamar no WhatsApp em instantes com o link para você enviar as fotos dos seus produtos/);
     assert.match(LANDING, /R\$ 147 <span>taxa única<\/span>/);
     assert.match(LANDING, /<option value="TESTE_GRATIS">Teste Grátis 7 dias<\/option>/);
     assert.match(LANDING, /<option value="SETUP_VIP">Setup VIP R\$ 147<\/option>/);
