@@ -37,8 +37,14 @@
     return saida;
   }
   function alterado() { return JSON.stringify(paraSalvar()) !== estado.salvas; }
+  // Lugares sem modo/zoom: a logo do topo e o fundo dos cards (só enviar ou voltar à padrão)
+  var ESPECIAIS = [
+    { chave: 'logo', nome: 'Logo do topo', dica: 'Use um PNG sem fundo, de preferência claro. Sem logo enviada, fica a padrão da loja (ou o nome escrito).' },
+    { chave: 'fundo:estilos', nome: 'Fundo dos cards de estilo', dica: 'A foto fica desfocada e escurecida atrás de todos os cards, cada um num pedaço dela. Sem foto enviada, fica a selva padrão.' }
+  ];
+  function especial(chave) { return ESPECIAIS.filter(function (e) { return e.chave === chave; })[0]; }
   function todosLugares() { return estado.lugares ? [estado.lugares.hero].concat(estado.lugares.estilos) : []; }
-  function lugar(chave) { return todosLugares().filter(function (l) { return l.chave === chave; })[0]; }
+  function lugar(chave) { return especial(chave) || todosLugares().filter(function (l) { return l.chave === chave; })[0]; }
 
   async function abrir() {
     var caixa = $('imagensSiteLista');
@@ -68,7 +74,22 @@
       caixa.innerHTML = '<p class="text-sm text-gray-500">Cadastre produtos com foto para aparecerem os cards de estilo.</p>';
       return;
     }
-    caixa.innerHTML = lugares.map(function (l, i) {
+    var primeiro = estado.lugares.estilos[0];
+    var blocos = ESPECIAIS.map(function (e) {
+      var previa = e.chave === 'logo'
+        ? '<div style="background:#141412;height:72px;display:flex;align-items:center;padding:0 16px" data-previa-logo><img alt="" style="height:36px;width:auto;display:block"><span style="font-family:Marcellus,serif;color:#c9a35f;font-size:22px;letter-spacing:.04em;text-transform:uppercase" hidden></span></div>'
+        : '<div class="nx-estilo nx-estilo--tom1" style="cursor:default"><span class="nx-estilo__foto" hidden></span><span class="nx-estilo__texto"><strong>' + esc(primeiro ? primeiro.nome : 'Estilo') + '</strong><small>Prévia do fundo</small></span></div>';
+      return '<div class="bg-white rounded-xl border border-gray-200 p-4 flex flex-col md:flex-row gap-4" data-lugar="' + esc(e.chave) + '">' +
+        '<div class="visual-expedicao visual-expedicao-previa shrink-0 self-start rounded-lg overflow-hidden" style="width:100%;max-width:340px" data-previa>' + previa + '</div>' +
+        '<div class="flex-1 min-w-0 space-y-3">' +
+          '<div class="flex flex-wrap items-center gap-2"><h5 class="text-sm font-semibold text-gray-900">' + esc(e.nome) + '</h5><span class="text-xs px-2 py-0.5 rounded-full" data-selo></span></div>' +
+          '<p class="text-xs text-gray-500">' + esc(e.dica) + '</p>' +
+          '<div class="flex flex-wrap gap-2">' +
+            '<label class="bg-gray-100 hover:bg-gray-200 text-gray-800 px-3 py-1.5 rounded-lg text-sm font-medium cursor-pointer">Enviar imagem<input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" data-acao="enviar"></label>' +
+            '<button type="button" data-acao="automatica" class="text-sm text-gray-600 hover:text-gray-900 underline px-1">Voltar para a padrão</button>' +
+          '</div></div></div>';
+    }).join('');
+    caixa.innerHTML = blocos + lugares.map(function (l, i) {
       var hero = l.chave === 'hero';
       var previa = hero
         ? '<section class="nx-hero" style="min-height:360px"><div class="nx-hero__foto" hidden></div><div class="nx-hero__body"><h1>Descubra a expedição ' + esc(String(estado.loja.marca || 'NIX').toUpperCase()) + '</h1><p>' + esc(String(estado.loja.descricao || '').replace(/\s*Escolha os modelos e prove em casa\.?\s*$/i, '')) + '</p></div></section>'
@@ -82,8 +103,9 @@
             '<label class="bg-gray-100 hover:bg-gray-200 text-gray-800 px-3 py-1.5 rounded-lg text-sm font-medium cursor-pointer">Enviar foto<input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" data-acao="enviar"></label>' +
             '<button type="button" data-acao="automatica" class="text-sm text-gray-600 hover:text-gray-900 underline px-1">Voltar para a automática</button>' +
           '</div>' +
-          '<div class="inline-flex rounded-lg bg-gray-100 p-1" role="group" aria-label="Como a foto aparece">' +
+          '<div class="inline-flex flex-wrap rounded-lg bg-gray-100 p-1" role="group" aria-label="Como a foto aparece">' +
             '<button type="button" data-modo="recorte" class="px-3 py-1 rounded-md text-sm font-medium">Óculos recortado</button>' +
+            '<button type="button" data-modo="solta" class="px-3 py-1 rounded-md text-sm font-medium">Imagem sem fundo (PNG)</button>' +
             '<button type="button" data-modo="cheia" class="px-3 py-1 rounded-md text-sm font-medium">Foto cheia</button>' +
           '</div>' +
           '<p class="text-xs text-gray-500" data-dica-modo></p>' +
@@ -93,7 +115,7 @@
           '<button type="button" data-acao="centralizar" class="text-sm text-gray-600 hover:text-gray-900 underline">Zoom e posição do começo</button>' +
         '</div></div>';
     }).join('');
-    lugares.forEach(function (l) { atualizarLugar(l.chave); });
+    ESPECIAIS.concat(lugares).forEach(function (l) { atualizarLugar(l.chave); });
     atualizarBotoes();
   }
   function controle(campo, rotulo, min, max, passo, sufixo) {
@@ -112,6 +134,7 @@
     var l = lugar(chave);
     if (!caixa || !l) return;
     var c = cfg(chave);
+    if (especial(chave)) return atualizarEspecial(caixa, chave, c);
     var card = caixa.querySelector(chave === 'hero' ? '.nx-hero' : '.nx-estilo');
     var foto = caixa.querySelector(chave === 'hero' ? '.nx-hero__foto' : '.nx-estilo__foto');
     NxImagens.aplicar(card, foto, l.foto, c);
@@ -129,7 +152,9 @@
     });
     caixa.querySelector('[data-dica-modo]').textContent = c.modo === 'cheia'
       ? 'A foto ocupa o espaço todo, com uma sombra atrás do texto. Boa para foto com pessoa ou ambiente.'
-      : 'O fundo branco da foto some e o óculos fica inteiro sobre o círculo. Boa para foto de produto.';
+      : c.modo === 'solta'
+        ? 'A imagem entra do jeito que veio, sem tirar fundo. Boa para um PNG já recortado (personagem, arte).'
+        : 'O fundo branco da foto some e o óculos fica inteiro. Boa para foto de produto.';
     ['zoom', 'x', 'y'].forEach(function (campo) {
       var r = caixa.querySelector('[data-campo="' + campo + '"]');
       r.value = c[campo];
@@ -137,6 +162,28 @@
       v.textContent = c[campo] + v.dataset.sufixo;
     });
   }
+  function atualizarEspecial(caixa, chave, c) {
+    var selo = caixa.querySelector('[data-selo]');
+    selo.textContent = c.url ? 'Imagem enviada' : 'Padrão';
+    selo.className = 'text-xs px-2 py-0.5 rounded-full ' + (c.url ? 'bg-orange-100 text-orange-800' : 'bg-gray-100 text-gray-600');
+    caixa.querySelector('[data-acao="automatica"]').classList.toggle('hidden', !c.url);
+    if (chave === 'logo') {
+      var img = caixa.querySelector('[data-previa-logo] img');
+      var nome = caixa.querySelector('[data-previa-logo] span');
+      var url = c.url || estado.loja.logo_topo || '';
+      img.hidden = !url;
+      nome.hidden = !!url;
+      nome.textContent = estado.loja.nome || '';
+      if (url) img.src = url;
+      return;
+    }
+    var previa = caixa.querySelector('[data-previa]');
+    NxImagens.fundo($('imagensSiteLista'), c);
+    var primeiro = estado.lugares.estilos[0];
+    var card = previa.querySelector('.nx-estilo');
+    NxImagens.aplicar(card, card.querySelector('.nx-estilo__foto'), primeiro ? primeiro.foto : '', cfg(primeiro ? primeiro.chave : ''));
+  }
+
   function mudar(chave, campos) {
     estado.imagens[chave] = Object.assign(cfg(chave), campos);
     atualizarLugar(chave);

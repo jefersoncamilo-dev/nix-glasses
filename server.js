@@ -178,7 +178,7 @@ async function servirLogo(req, res, next) {
   next();
 }
 app.get('/logo.png', servirLogo);
-const PUBLIC_ROOT_FILES = new Set(['logo.png', 'favicon.ico', 'apple-touch-icon.png', 'robots.txt', 'rastreamento-vitrine.js', 'vitrine-expedicao.css', 'vitrine-expedicao.js', 'imagens-site.js']);
+const PUBLIC_ROOT_FILES = new Set(['logo.png', 'favicon.ico', 'apple-touch-icon.png', 'robots.txt', 'rastreamento-vitrine.js', 'vitrine-expedicao.css', 'vitrine-expedicao.js', 'imagens-site.js', 'fundo-selva.jpg', 'logo-nix-expedicao.png']);
 const SO_DA_PADRAO = new Set(['favicon.ico', 'apple-touch-icon.png']);
 app.get('/:file', (req, res, next) => {
   if (!PUBLIC_ROOT_FILES.has(req.params.file)) return next();
