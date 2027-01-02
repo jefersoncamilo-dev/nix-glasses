@@ -451,4 +451,22 @@ describe('servidor: retirada na loja, endereço e landing', () => {
     assert.equal((await pedir(srv, 'localhost', 'PUT', `/api/master/leads/${id}`, { json: { status: 'X' }, token: tokenMaster })).status, 400);
     assert.equal((await pedir(srv, 'localhost', 'PUT', '/api/master/leads/999999', { json: { status: 'NOVO' }, token: tokenMaster })).status, 404);
   });
+
+  it('landing publicada à parte envia o lead ao endereço do master (com CORS)', async () => {
+    const origem = { Origin: 'https://temcatalogo-landing.onrender.com' };
+    // Pré-verificação do navegador (o envio é JSON, de outro endereço)
+    const pre = await pedir(srv, 'localhost', 'OPTIONS', '/api/lead-cadastro', {
+      headers: { ...origem, 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'content-type' },
+    });
+    assert.equal(pre.status, 204);
+    assert.equal(pre.headers['access-control-allow-origin'], '*');
+    const lead = { nome_loja: 'Moda da Bia', whatsapp: '11 97777-6666', segmento: 'geral', modalidade: 'TESTE_GRATIS', email: 'bia@email.com' };
+    const r = await pedir(srv, 'localhost', 'POST', '/api/lead-cadastro', { json: lead, headers: { ...origem, 'X-Forwarded-For': '10.0.0.3' } });
+    assert.equal(r.status, 201);
+    assert.equal(r.headers['access-control-allow-origin'], '*');
+    const { rows } = await h.pool.query(`SELECT segmento, modalidade FROM leads_cadastro WHERE email = 'bia@email.com'`);
+    assert.deepEqual(rows, [{ segmento: 'geral', modalidade: 'TESTE_GRATIS' }]);
+    // Continua fechado no endereço da loja
+    assert.equal((await pedir(srv, LOJA, 'POST', '/api/lead-cadastro', { json: lead })).status, 404);
+  });
 });
