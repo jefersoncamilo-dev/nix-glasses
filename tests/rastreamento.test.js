@@ -102,7 +102,7 @@ describe('vitrine: GTM só com ID e só na vitrine', () => {
     assert.equal(loja.gtm_id, 'GTM-ABCD12');
     assert.doesNotMatch(JSON.stringify(loja), /cifrado/);
     assert.equal(montarLoja(nix, [{ chave: 'meta_capi_token', valor: 'v1:x' }]).capi_ativo, false);
-    assert.match(renderizarPagina(ler('index.html'), loja), /"capi":true\}/);
+    assert.match(renderizarPagina(ler('index.html'), loja), /"capi":true[,}]/);
   });
 });
 
@@ -228,7 +228,7 @@ describe('API: rastreamento e Conversions API', () => {
     const pagina = await (await fetch(srv.url('/'))).text();
     assert.doesNotMatch(pagina, /segredoDaMeta|v1:/);
     assert.match(pagina, /'dataLayer','GTM-ABC1234'/);
-    assert.match(pagina, /"capi":true\}/);
+    assert.match(pagina, /"capi":true[,}]/);
     assert.doesNotMatch(JSON.stringify((await api('GET', '/api/admin/loja')).body), /segredoDaMeta|v1:/);
     // Salvar sem token mantém; remover desliga
     assert.equal((await api('PUT', '/api/admin/rastreamento', { body: { gtm_id: '' } })).body.capi_ativo, true);
