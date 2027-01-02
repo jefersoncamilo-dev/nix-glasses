@@ -47,7 +47,9 @@ body.visual-expedicao :focus-visible { outline-color: var(--gold) !important; }
 /* ---------- Topo: marca em dourado, busca, conta e "Maleta (n)" ---------- */
 .visual-expedicao > header { background: var(--canvas) !important; border-color: var(--line) !important; backdrop-filter: none !important; }
 .visual-expedicao .topo-celular { height: 60px !important; }
-.visual-expedicao .topo-celular > a img, .visual-expedicao #brandFallback, .visual-expedicao [data-loja="complemento"] { display: none !important; }
+.visual-expedicao .topo-celular > a > img, .visual-expedicao #brandFallback, .visual-expedicao [data-loja="complemento"] { display: none !important; }
+.visual-expedicao .nx-brand--logo { display: inline-flex; align-items: center; }
+.visual-expedicao .nx-brand--logo img { display: block; height: 40px; width: auto; }
 .visual-expedicao .nx-brand { font-family: "Marcellus", "Times New Roman", serif !important; font-size: 22px; line-height: 28px; letter-spacing: .04em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
 .visual-expedicao #nxBuscar { display: inline-grid; place-items: center; width: 40px; height: 44px; border-radius: 6px; color: var(--text); }
 .visual-expedicao #nxBuscar:hover { background: var(--surface-raised); }
@@ -119,22 +121,26 @@ body.visual-expedicao :focus-visible { outline-color: var(--gold) !important; }
 .visual-expedicao .nx-estilos { display: grid; grid-template-columns: 1fr; gap: 12px; }
 @media (min-width: 640px) { .visual-expedicao .nx-estilos { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1024px) { .visual-expedicao .nx-estilos { grid-template-columns: repeat(3, 1fr); } }
-.visual-expedicao .nx-estilo { --tom: #6c685e; --tom-luz: #7d796e; position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; height: 160px; padding: 16px; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: linear-gradient(90deg, rgba(20, 20, 18, .38), rgba(20, 20, 18, 0) 55%), var(--tom); color: var(--text); text-align: left; cursor: pointer; }
-.visual-expedicao .nx-estilo--tom1 { --tom: #57544b; --tom-luz: #67645a; }
-.visual-expedicao .nx-estilo--tom2 { --tom: #6b5f4d; --tom-luz: #7d705c; }
-.visual-expedicao .nx-estilo--tom3 { --tom: #5f5b52; --tom-luz: #716c61; }
+/* Fundo de selva (ou a foto escolhida em Imagens do site, --nx-fundo-estilos), desfocado e
+   escurecido, cada card num pedaço diferente da foto; sombra à esquerda para o texto */
+.visual-expedicao .nx-estilo { --nx-fundo-pos: 12% 30%; position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; height: 160px; padding: 16px; overflow: hidden; border: 1px solid rgba(201, 163, 95, .32); border-radius: 10px; background: #18201a; color: var(--text); text-align: left; cursor: pointer; isolation: isolate; }
+.visual-expedicao .nx-estilo::before { content: ""; position: absolute; inset: -8px; background: var(--nx-fundo-estilos, url("/fundo-selva.jpg")) var(--nx-fundo-pos) / cover no-repeat; filter: blur(2.5px) brightness(.55) saturate(.95); pointer-events: none; }
+.visual-expedicao .nx-estilo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10, 14, 11, .72), rgba(10, 14, 11, .3) 48%, rgba(10, 14, 11, 0) 75%), linear-gradient(transparent 45%, rgba(10, 14, 11, .45)); pointer-events: none; }
+.visual-expedicao .nx-estilo--tom1 { --nx-fundo-pos: 52% 45%; }
+.visual-expedicao .nx-estilo--tom2 { --nx-fundo-pos: 88% 35%; }
+.visual-expedicao .nx-estilo--tom3 { --nx-fundo-pos: 32% 80%; }
 .visual-expedicao .nx-estilo[hidden] { display: none; }
 .visual-expedicao .nx-estilo:hover { border-color: var(--gold); }
-/* A foto fica inteira do lado direito, sobre um círculo um pouco mais claro; o fundo branco
-   da foto some no tom do card (multiply), sem caixa nem corte */
-.visual-expedicao .nx-estilo__foto { position: absolute; top: 0; right: 0; bottom: 0; width: 58%; }
-.visual-expedicao .nx-estilo__foto::before { content: ""; position: absolute; top: 50%; left: 50%; width: 150px; height: 150px; border-radius: 50%; background: var(--tom-luz); transform: translate(-50%, -50%); }
-.visual-expedicao .nx-estilo__foto img { position: absolute; top: 14px; right: 12px; bottom: 14px; left: 0; width: calc(100% - 12px); height: calc(100% - 28px); max-width: none; object-fit: contain; object-position: center; mix-blend-mode: multiply; filter: brightness(1.06) contrast(1.06); transform: translate(var(--nx-x, 0), var(--nx-y, 0)) scale(var(--nx-zoom, 1)) rotate(var(--nx-giro, -4deg)); }
-.visual-expedicao .nx-estilo--tom1, .visual-expedicao .nx-estilo--tom3 { --nx-giro: 4deg; }
+/* O óculos fica inteiro do lado direito (o fundo branco da foto vira transparente), com uma
+   luz suave atrás e sombra, por cima do fundo */
+.visual-expedicao .nx-estilo__foto { position: absolute; z-index: 1; top: 0; right: 0; bottom: 0; width: 58%; }
+.visual-expedicao .nx-estilo__foto::before { content: ""; position: absolute; top: 50%; left: 50%; width: 220px; height: 150px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 238, 205, .26), rgba(255, 238, 205, 0)); transform: translate(-50%, -50%); }
+.visual-expedicao .nx-estilo__foto img { position: absolute; top: 16px; right: 12px; bottom: 16px; left: 0; width: calc(100% - 12px); height: calc(100% - 32px); max-width: none; object-fit: contain; object-position: center; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .5)); transform: translate(var(--nx-x, 0), var(--nx-y, 0)) scale(var(--nx-zoom, 1)) rotate(var(--nx-giro, -3deg)); }
+.visual-expedicao .nx-estilo--tom1, .visual-expedicao .nx-estilo--tom3 { --nx-giro: 3deg; }
 .visual-expedicao .nx-estilo__foto[hidden] { display: none; }
 .visual-expedicao .nx-estilo__icone { position: absolute; top: 50%; right: 28px; transform: translateY(-60%); color: var(--gold-soft); opacity: .9; }
 .visual-expedicao .nx-estilo__icone svg { width: 120px; height: 54px; }
-.visual-expedicao .nx-estilo__texto { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 2px; max-width: 44%; }
+.visual-expedicao .nx-estilo__texto { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 2px; max-width: 44%; }
 .visual-expedicao .nx-estilo strong { font-size: 18px; line-height: 22px; font-weight: 600; letter-spacing: .01em; text-transform: uppercase; text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
 .visual-expedicao .nx-estilo small { font-size: 12px; line-height: 16px; color: var(--text); opacity: .9; }
 
@@ -300,7 +306,8 @@ body.visual-expedicao :focus-visible { outline-color: var(--gold) !important; }
 /* ---------- Foto cheia (Configurações > Imagens do site, modo "cheia") ----------
    A foto ocupa o card ou a chamada inteira; uma sombra à esquerda deixa o texto legível */
 .visual-expedicao .nx-estilo.nx-foto-cheia .nx-estilo__foto { inset: 0; width: 100%; overflow: hidden; }
-.visual-expedicao .nx-estilo.nx-foto-cheia .nx-estilo__foto::before { display: none; }
+.visual-expedicao .nx-estilo.nx-foto-cheia .nx-estilo__foto::before, .visual-expedicao .nx-estilo.nx-foto-cheia::before { display: none; }
+.visual-expedicao .nx-estilo.nx-foto-cheia .nx-estilo__foto { z-index: 0; }
 .visual-expedicao .nx-estilo.nx-foto-cheia .nx-estilo__foto img { inset: 0; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: normal; filter: none; --nx-giro: 0deg; }
 .visual-expedicao .nx-estilo.nx-foto-cheia::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20, 20, 18, .82), rgba(20, 20, 18, .35) 55%, rgba(20, 20, 18, 0) 80%), linear-gradient(transparent 50%, rgba(20, 20, 18, .45)); pointer-events: none; }
 .visual-expedicao .nx-hero.nx-foto-cheia .nx-hero__foto { inset: 0; width: 100%; height: 100%; border-radius: 0; background: none; }
@@ -311,3 +318,10 @@ body.visual-expedicao :focus-visible { outline-color: var(--gold) !important; }
 .visual-expedicao-previa .nx-hero__foto { top: 28px; right: -30px; width: 260px; height: 260px; }
 .visual-expedicao-previa .nx-hero h1 { font-size: 26px; line-height: 32px; max-width: 300px; }
 .visual-expedicao-previa .nx-hero p { max-width: 300px; }
+
+/* ---------- Imagem sem fundo (modo "solta": um PNG já recortado, usado como veio) ---------- */
+.visual-expedicao .nx-estilo.nx-foto-solta .nx-estilo__foto img { --nx-giro: 0deg; }
+.visual-expedicao .nx-hero.nx-foto-solta .nx-hero__foto { top: 0; right: -56px; width: 310px; height: 310px; border-radius: 0; background: none; overflow: visible; }
+.visual-expedicao .nx-hero.nx-foto-solta .nx-hero__foto img { top: 0; left: 0; width: 100%; height: 100%; mix-blend-mode: normal; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .55)); -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent); mask-image: linear-gradient(to bottom, #000 70%, transparent); transform: translate(var(--nx-x, 0), var(--nx-y, 0)) scale(var(--nx-zoom, 1)); }
+@media (min-width: 640px) { .visual-expedicao .nx-hero.nx-foto-solta .nx-hero__foto { right: 6%; top: 0; width: 460px; height: 460px; } }
+.visual-expedicao-previa .nx-hero.nx-foto-solta .nx-hero__foto { top: 0; right: -24px; width: 300px; height: 300px; }

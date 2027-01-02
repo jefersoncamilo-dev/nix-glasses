@@ -35,11 +35,14 @@ const VISUAIS = ['padrao', 'expedicao'];
 // expedição: a foto da chamada ("hero") e a de cada card de "Explore por estilo"
 // ("genero:FEMININO", "formato:QUADRADO", "busca:polarizado"...). Cada uma guarda:
 //   url: /imagens/<id> (enviada no painel ou uma foto de produto); vazia = foto automática
-//   modo: "recorte" (óculos no fundo branco, recortado no círculo) ou "cheia" (ocupa o card)
+//   modo: "recorte" (o fundo branco da foto sai e o óculos fica inteiro), "solta" (imagem já
+//   sem fundo, como um PNG, usada do jeito que veio) ou "cheia" (ocupa o card ou o topo)
+// "logo" é a logo do topo (vazia = a padrão da empresa, a da Nix em logo-nix-expedicao.png).
+// "fundo:estilos" é a foto de fundo dos cards de estilo (vazia = a selva padrão, fundo-selva.jpg).
 //   zoom (50 a 300, em %) e x/y (-50 a 50, deslocamento em % do espaço da foto).
 // O que não for válido é ignorado; sem nada salvo, a vitrine usa as fotos automáticas.
 const MAX_IMAGENS_VITRINE = 60;
-const CHAVE_IMAGEM_VITRINE = /^(hero|genero:[A-Z]{1,20}|formato:[^<>"'&\u0000-\u001f]{1,40}|busca:[a-z]{1,20})$/;
+const CHAVE_IMAGEM_VITRINE = /^(hero|genero:[A-Z]{1,20}|formato:[^<>"'&\u0000-\u001f]{1,40}|busca:[a-z]{1,20}|fundo:estilos|logo)$/;
 // Rastreamento (Configurações > Rastreamento, ver rastreamento.js): loja_gtm_id (contêiner do
 // GTM, vai para a vitrine) e loja_meta_pixel (Pixel ID). O token da CAPI fica em
 // meta_capi_token, cifrado: aqui só se sabe SE ele existe (capi_ativo), nunca o valor.
@@ -78,6 +81,9 @@ const PADRAO_NIX = {
   instagram: '',
   whatsapp: '',
   visual: 'expedicao',
+  // Logo do topo no visual expedição (a logo da Nix, branca e sem fundo). Trocável em
+  // Configurações > Imagens do site (lugar "logo").
+  logo_topo: '/logo-nix-expedicao.png',
 };
 
 // Textos de partida das lojas que não são de óculos (só onde a empresa não escreveu os
@@ -115,6 +121,7 @@ function lojaPadrao(empresa) {
     instagram: '',
     whatsapp: '',
     visual: 'padrao',
+    logo_topo: '',
   };
 }
 
@@ -177,7 +184,7 @@ function lerImagensVitrine(v, estrito = false) {
     }
     saida[chave] = {
       url,
-      modo: item.modo === 'cheia' ? 'cheia' : 'recorte',
+      modo: ['cheia', 'solta'].includes(item.modo) ? item.modo : 'recorte',
       zoom: numeroEntre(item.zoom, 50, 300, 100),
       x: numeroEntre(item.x, -50, 50, 0),
       y: numeroEntre(item.y, -50, 50, 0),
@@ -263,6 +270,11 @@ function renderizarPagina(html, loja) {
   const publico = { nome: loja.nome, marca: loja.marca, oculos: loja.oculos, nicho: loja.nicho,
     instagram: loja.instagram || '', whatsapp: loja.whatsapp || '', provador: loja.provador !== false };
   const vitrine = out.includes('id="catalogoGrid"');
+  // Logo do topo do visual expedição: a enviada em Imagens do site ou a padrão da empresa
+  if (vitrine && loja.visual === 'expedicao') {
+    const logo = (loja.imagens_vitrine && loja.imagens_vitrine.logo && loja.imagens_vitrine.logo.url) || loja.logo_topo || '';
+    if (logo) publico.logo_topo = logo;
+  }
   // Rastreamento só na vitrine (o painel nunca leva GTM): a vitrine só precisa saber se o
   // servidor repete os eventos na CAPI (nada de token ou segredo aqui).
   if (vitrine) publico.capi = !!loja.capi_ativo;

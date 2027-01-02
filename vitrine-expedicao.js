@@ -47,7 +47,17 @@
   if (linkMarca) {
     var nomeMarca = document.createElement('span');
     nomeMarca.className = 'nx-brand';
-    nomeMarca.textContent = nomeLoja;
+    if (LOJA.logo_topo) {
+      nomeMarca.classList.add('nx-brand--logo');
+      var imgLogo = document.createElement('img');
+      imgLogo.src = LOJA.logo_topo;
+      imgLogo.alt = nomeLoja;
+      // Sem a imagem, volta o nome escrito
+      imgLogo.addEventListener('error', function () { nomeMarca.classList.remove('nx-brand--logo'); nomeMarca.textContent = nomeLoja; });
+      nomeMarca.appendChild(imgLogo);
+    } else {
+      nomeMarca.textContent = nomeLoja;
+    }
     linkMarca.appendChild(nomeMarca);
   }
   var direita = header && header.querySelector('.topo-celular > div:last-child');
@@ -193,6 +203,7 @@
         '<span class="nx-estilo__foto" hidden></span>' +
         '<span class="nx-estilo__texto"><strong>' + esc(e.nome) + '</strong><small>' + esc(sub + n + (n === 1 ? ' modelo' : ' modelos')) + '</small></span></button>';
     }).join('');
+    NxImagens.fundo(caixaEstilos, IMAGENS['fundo:estilos']);
     estilos.forEach(function (e, i) {
       var card = caixaEstilos.querySelector('[data-estilo="' + i + '"]');
       NxImagens.aplicar(card, card.querySelector('.nx-estilo__foto'), e.foto, IMAGENS[e.chave]);
