@@ -1177,6 +1177,16 @@
                 </span>
               </label>
             </div>
+            <!-- Visual da vitrine: o de sempre (todas as lojas) ou o "expedição" da Nix
+                 (vitrine-expedicao.css/.js; a Nix começa nele, as outras no de sempre) -->
+            <div>
+              <label for="loja_visual" class="block text-sm font-medium text-gray-700 mb-1">Visual da vitrine</label>
+              <select id="loja_visual" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500">
+                <option value="padrao">Padrão (o de sempre)</option>
+                <option value="expedicao">Expedição (grafite e dourado, com cards de estilo)</option>
+              </select>
+              <p class="text-xs text-gray-500 mt-1">Muda só a aparência da vitrine. Produtos, maleta, pedidos e filtros continuam iguais.</p>
+            </div>
             <!-- Modo simples: esconde as abas da Nix e troca "maleta" por "pedido" (mvp-lojista.js) -->
             <div>
               <label class="flex items-start gap-3 cursor-pointer">
@@ -7919,6 +7929,7 @@
       document.getElementById('loja_nicho').value = loja.nicho || (loja.oculos ? 'oculos' : 'geral');
       document.getElementById('loja_provador').checked = loja.provador !== false;
       document.getElementById('loja_modo_simples').checked = loja.modo_simples === true;
+      document.getElementById('loja_visual').value = loja.visual === 'expedicao' ? 'expedicao' : 'padrao';
       if (globalThis.LOJA && typeof loja.modo_simples === 'boolean') globalThis.LOJA.modo_simples = loja.modo_simples;
       document.getElementById('loja_colunas_celular').value = String(loja.colunas_celular || 3);
       document.getElementById('loja_colunas_computador').value = String(loja.colunas_computador || 4);
@@ -7954,6 +7965,7 @@
       // A chave só vale para loja de óculos (nos outros tipos fica escondida e não muda)
       if (corpo.nicho === 'oculos') corpo.provador = document.getElementById('loja_provador').checked;
       corpo.modo_simples = document.getElementById('loja_modo_simples').checked;
+      corpo.visual = document.getElementById('loja_visual').value;
       corpo.colunas_celular = Number(document.getElementById('loja_colunas_celular').value);
       corpo.colunas_computador = Number(document.getElementById('loja_colunas_computador').value);
       document.querySelectorAll('[data-campo-loja]').forEach(el => { corpo[el.dataset.campoLoja] = el.value; });

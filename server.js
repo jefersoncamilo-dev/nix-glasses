@@ -10,7 +10,7 @@ const ajustePrecosOculos = require('./ajuste-precos-oculos');
 const ajusteNomesCurtos = require('./ajuste-nomes-curtos');
 const nomeNix = require('./nome-nix');
 const { lerEmpresas, empresaDoHost, normalizarHost, identidadeBanco, hostInterno } = require('./empresas');
-const { CAMPOS_TEXTO, COLUNAS, lerColunas, lerInstagram, lerNicho, limparTextoLoja, montarLoja, renderizarPagina } = require('./loja');
+const { CAMPOS_TEXTO, COLUNAS, lerColunas, lerInstagram, lerNicho, lerVisual, limparTextoLoja, montarLoja, renderizarPagina } = require('./loja');
 const master = require('./master');
 const { importarProduto, baixarImagem, ErroImportacao } = require('./importar-produto');
 const { lerPedidoPdf, ErroPedidoPdf } = require('./pedido-fornecedor');
@@ -178,7 +178,7 @@ async function servirLogo(req, res, next) {
   next();
 }
 app.get('/logo.png', servirLogo);
-const PUBLIC_ROOT_FILES = new Set(['logo.png', 'favicon.ico', 'apple-touch-icon.png', 'robots.txt', 'rastreamento-vitrine.js']);
+const PUBLIC_ROOT_FILES = new Set(['logo.png', 'favicon.ico', 'apple-touch-icon.png', 'robots.txt', 'rastreamento-vitrine.js', 'vitrine-expedicao.css', 'vitrine-expedicao.js']);
 const SO_DA_PADRAO = new Set(['favicon.ico', 'apple-touch-icon.png']);
 app.get('/:file', (req, res, next) => {
   if (!PUBLIC_ROOT_FILES.has(req.params.file)) return next();
@@ -3477,6 +3477,12 @@ async function startServer() {
     if (corpo.modo_simples !== undefined) {
       if (typeof corpo.modo_simples !== 'boolean') return res.status(400).json({ error: 'Campo "modo_simples" inválido' });
       pares.push(['loja_modo_simples', corpo.modo_simples ? '1' : '0']);
+    }
+    // Visual da vitrine: padrao (todas as lojas) ou expedicao (o da Nix)
+    if (corpo.visual !== undefined) {
+      const visual = lerVisual(corpo.visual);
+      if (!visual) return res.status(400).json({ error: 'Visual da vitrine inválido' });
+      pares.push(['loja_visual', visual]);
     }
     if (corpo.provador !== undefined) {
       if (typeof corpo.provador !== 'boolean') return res.status(400).json({ error: 'Campo "provador" inválido' });

@@ -24,6 +24,13 @@ const CAMPOS_TEXTO = {
 // padrão. Desligada, a vitrine esconde o card, o pop-up e o botão "Provar virtualmente";
 // as fotos (inclusive a foto 4 do provador) continuam salvas para religar depois.
 const NICHOS = ['oculos', 'roupas', 'geral'];
+// Visual da vitrine (loja_visual, Configurações > Dados da loja):
+//   padrao: a vitrine de sempre (todas as lojas).
+//   expedicao: o visual "expedição" da Nix (vitrine-expedicao.css/.js por cima da vitrine
+//   de sempre: fundo grafite, dourado, início com chamada e estilos, cards com botão,
+//   produto e maleta escuros). Só a Nix (empresa padrão) começa nele; as outras lojas
+//   só mudam se alguém escolher no painel.
+const VISUAIS = ['padrao', 'expedicao'];
 // Rastreamento (Configurações > Rastreamento, ver rastreamento.js): loja_gtm_id (contêiner do
 // GTM, vai para a vitrine) e loja_meta_pixel (Pixel ID). O token da CAPI fica em
 // meta_capi_token, cifrado: aqui só se sabe SE ele existe (capi_ativo), nunca o valor.
@@ -61,6 +68,7 @@ const PADRAO_NIX = {
   colunas_computador: COLUNAS.computador.padrao,
   instagram: '',
   whatsapp: '',
+  visual: 'expedicao',
 };
 
 // Textos de partida das lojas que não são de óculos (só onde a empresa não escreveu os
@@ -97,6 +105,7 @@ function lojaPadrao(empresa) {
     colunas_computador: COLUNAS.computador.padrao,
     instagram: '',
     whatsapp: '',
+    visual: 'padrao',
   };
 }
 
@@ -126,6 +135,10 @@ function colunasVitrine(loja) {
   const celular = lerColunas('celular', loja.colunas_celular) || COLUNAS.celular.padrao;
   const computador = lerColunas('computador', loja.colunas_computador) || COLUNAS.computador.padrao;
   return { celular, tablet: Math.min(computador, Math.max(celular, 3)), computador };
+}
+
+function lerVisual(v) {
+  return VISUAIS.includes(v) ? v : null;
 }
 
 function lerNicho(v) {
@@ -166,6 +179,7 @@ function montarLoja(empresa, linhas) {
   for (const aparelho of Object.keys(COLUNAS)) {
     loja['colunas_' + aparelho] = lerColunas(aparelho, salvo.get('loja_colunas_' + aparelho)) || COLUNAS[aparelho].padrao;
   }
+  loja.visual = lerVisual(salvo.get('loja_visual')) || loja.visual || 'padrao';
   loja.instagram = lerInstagram(salvo.get('loja_instagram')) || '';
   loja.whatsapp = String(salvo.get('whatsapp_number') || '').replace(/\D/g, '');
   loja.logo = salvo.get('loja_logo') || '';
@@ -215,6 +229,14 @@ function renderizarPagina(html, loja) {
   const estilo = vitrine
     ? `  <style>:root { --colunas-celular: ${c.celular}; --colunas-tablet: ${c.tablet}; --colunas-computador: ${c.computador}; }${c.celular >= 4 ? SELO_APERTADO : ''}</style>\n`
     : '';
+  // Visual "expedição" (só a Nix por padrão): a folha e o script vão por cima da vitrine
+  // de sempre, e a classe no <body> liga as regras. As outras lojas não recebem nada disso.
+  const expedicao = vitrine && loja.visual === 'expedicao';
+  if (expedicao) {
+    out = out.replace(/<body\b([^>]*)\sclass="([^"]*)"/, (m, antes, classes) => `<body${antes} class="${classes} visual-expedicao"`);
+    out = out.replace('</head>', '  <link rel="preconnect" href="https://fonts.googleapis.com">\n  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&display=swap">\n  <link rel="stylesheet" href="/vitrine-expedicao.css">\n</head>');
+    out = out.replace('</body>', '  <script src="/vitrine-expedicao.js"></script>\n</body>');
+  }
   out = out.replace('</head>', `${estilo}  <script>window.LOJA = ${jsonParaScript(publico)};</script>\n</head>`);
   // GTM: o script o mais alto possível no <head> e o <noscript> logo depois do <body>.
   // A vitrine cria o dataLayer antes (no <head>, em rastreamento-vitrine.js).
@@ -226,4 +248,4 @@ function renderizarPagina(html, loja) {
   return out;
 }
 
-module.exports = { CAMPOS_TEXTO, NICHOS, lerInstagram, COLUNAS, lerColunas, colunasVitrine, PADRAO_NIX, lojaPadrao, lerNicho, limparTextoLoja, montarLoja, renderizarPagina, escapeHtml };
+module.exports = { CAMPOS_TEXTO, NICHOS, VISUAIS, lerVisual, lerInstagram, COLUNAS, lerColunas, colunasVitrine, PADRAO_NIX, lojaPadrao, lerNicho, limparTextoLoja, montarLoja, renderizarPagina, escapeHtml };

@@ -1621,7 +1621,7 @@
       const cor = jaNaMaleta ? 'btn-na-maleta' : encomenda ? 'btn-encomenda' : 'btn-primario';
       const curto = (typeof termo === 'function' ? termo : String)(jaNaMaleta ? '✓ Na Maleta' : encomenda ? '+ Encomenda' : '+ Maleta');
       const longo = (typeof termo === 'function' ? termo : String)(jaNaMaleta ? '✓ Na Maleta · Remover' : encomenda ? 'Encomendar (na Maleta)' : 'Adicionar à Maleta');
-      return `<button type="button" data-btn-maleta onclick="toggleMaleta(${Number(produto.id)})" aria-pressed="${jaNaMaleta}" class="btn btn-sm btn-maleta w-full ${cor}"><span class="sm:hidden">${curto}</span><span class="hidden sm:inline">${longo}</span></button>`;
+      return `<button type="button" data-btn-maleta onclick="toggleMaleta(${Number(produto.id)})" aria-pressed="${jaNaMaleta}" class="btn btn-sm btn-maleta w-full ${cor}"><span class="sm:hidden">${curto}</span><span class="hidden sm:inline">${longo}</span><span class="rotulo-expedicao hidden">${(typeof termo === 'function' ? termo : String)(jaNaMaleta ? '✓ Na maleta' : encomenda ? '+ Encomendar' : '+ Adicionar à maleta')}</span></button>`;
     }
 
     // Botão do card de um modelo com vários tamanhos (ou cores): abre os detalhes para
@@ -1635,7 +1635,7 @@
       const tamanhos = naMaleta.map(p => porCor ? p.cor_armacao : p.tamanho).filter(Boolean).join(', ');
       const curto = naMaleta.length ? `✓ ${escapeHtml(tamanhos || (typeof termo === 'function' ? termo : String)('Na Maleta'))}` : porCor ? 'Cores' : 'Tamanho';
       const longo = naMaleta.length ? `✓ ${(typeof termo === 'function' ? termo : String)('Na Maleta')} · ${escapeHtml(tamanhos)}` : porCor ? 'Escolher cor' : 'Escolher tamanho';
-      return `<button type="button" data-btn-maleta onclick="abrirDetalhes(${alvo})" aria-pressed="${naMaleta.length > 0}" class="btn btn-sm btn-maleta w-full ${cor}"><span class="sm:hidden">${curto}</span><span class="hidden sm:inline">${longo}</span></button>`;
+      return `<button type="button" data-btn-maleta onclick="abrirDetalhes(${alvo})" aria-pressed="${naMaleta.length > 0}" class="btn btn-sm btn-maleta w-full ${cor}"><span class="sm:hidden">${curto}</span><span class="hidden sm:inline">${longo}</span><span class="rotulo-expedicao hidden">${naMaleta.length ? `✓ ${escapeHtml(tamanhos || (typeof termo === 'function' ? termo : String)('Na maleta'))}` : porCor ? 'Escolher a cor' : 'Escolher o tamanho'}</span></button>`;
     }
 
     // Celular: botão redondo no canto da foto. "+" põe na maleta (um modelo só) ou abre
