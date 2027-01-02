@@ -84,6 +84,9 @@ const PADRAO_NIX = {
   // Logo do topo no visual expedição (a logo da Nix, branca e sem fundo). Trocável em
   // Configurações > Imagens do site (lugar "logo").
   logo_topo: '/logo-nix-expedicao.png',
+  // Foto da chamada (topo) no visual expedição: o T-rex explorador da Nix, arte original.
+  // Trocável em Configurações > Imagens do site (lugar "hero").
+  banner_topo: '/banner-trex-nix.jpg',
 };
 
 // Textos de partida das lojas que não são de óculos (só onde a empresa não escreveu os
@@ -122,6 +125,7 @@ function lojaPadrao(empresa) {
     whatsapp: '',
     visual: 'padrao',
     logo_topo: '',
+    banner_topo: '',
   };
 }
 
@@ -292,6 +296,10 @@ function renderizarPagina(html, loja) {
   const expedicao = vitrine && loja.visual === 'expedicao';
   // Imagens escolhidas em Configurações > Imagens do site (só o visual expedição usa)
   if (expedicao && loja.imagens_vitrine && Object.keys(loja.imagens_vitrine).length) publico.imagens = loja.imagens_vitrine;
+  // Sem foto da chamada escolhida, vai o banner padrão da empresa (foto cheia)
+  if (expedicao && loja.banner_topo && !(loja.imagens_vitrine && loja.imagens_vitrine.hero)) {
+    publico.imagens = Object.assign({}, publico.imagens, { hero: { url: loja.banner_topo, modo: 'cheia', zoom: 100, x: 0, y: 0 } });
+  }
   if (expedicao) {
     out = out.replace(/<body\b([^>]*)\sclass="([^"]*)"/, (m, antes, classes) => `<body${antes} class="${classes} visual-expedicao"`);
     out = out.replace('</head>', '  <link rel="preconnect" href="https://fonts.googleapis.com">\n  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&display=swap">\n  <link rel="stylesheet" href="/vitrine-expedicao.css">\n</head>');

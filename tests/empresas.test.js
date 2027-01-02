@@ -156,7 +156,7 @@ describe('renderizarPagina', () => {
     for (const p of paginas) {
       const html = ler(p);
       const out = renderizarPagina(html, PADRAO_NIX);
-      assert.match(out, /<script>window\.LOJA = \{"nome":"Nix Glasses","marca":"NIX","oculos":true,"nicho":"oculos","instagram":"","whatsapp":"","provador":true(,"logo_topo":"\/logo-nix-expedicao\.png")?(,"capi":false)?\};<\/script>/, p);
+      assert.match(out, /<script>window\.LOJA = \{"nome":"Nix Glasses","marca":"NIX","oculos":true,"nicho":"oculos","instagram":"","whatsapp":"","provador":true(,"logo_topo":"\/logo-nix-expedicao\.png")?(,"capi":false)?(,"imagens":\{"hero":\{"url":"\/banner-trex-nix\.jpg","modo":"cheia","zoom":100,"x":0,"y":0\}\})?\};<\/script>/, p);
       assert.equal(semScriptLoja(out), html, p);
     }
   });
