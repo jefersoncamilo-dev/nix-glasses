@@ -24,6 +24,22 @@ const CAMPOS_TEXTO = {
 // padrão. Desligada, a vitrine esconde o card, o pop-up e o botão "Provar virtualmente";
 // as fotos (inclusive a foto 4 do provador) continuam salvas para religar depois.
 const NICHOS = ['oculos', 'roupas', 'geral'];
+// Visual da vitrine (loja_visual, Configurações > Dados da loja):
+//   padrao: a vitrine de sempre (todas as lojas).
+//   expedicao: o visual "expedição" da Nix (vitrine-expedicao.css/.js por cima da vitrine
+//   de sempre: fundo grafite, dourado, início com chamada e estilos, cards com botão,
+//   produto e maleta escuros). Só a Nix (empresa padrão) começa nele; as outras lojas
+//   só mudam se alguém escolher no painel.
+const VISUAIS = ['padrao', 'expedicao'];
+// Imagens do site (loja_imagens_vitrine, Configurações > Imagens do site), usadas pelo visual
+// expedição: a foto da chamada ("hero") e a de cada card de "Explore por estilo"
+// ("genero:FEMININO", "formato:QUADRADO", "busca:polarizado"...). Cada uma guarda:
+//   url: /imagens/<id> (enviada no painel ou uma foto de produto); vazia = foto automática
+//   modo: "recorte" (óculos no fundo branco, recortado no círculo) ou "cheia" (ocupa o card)
+//   zoom (50 a 300, em %) e x/y (-50 a 50, deslocamento em % do espaço da foto).
+// O que não for válido é ignorado; sem nada salvo, a vitrine usa as fotos automáticas.
+const MAX_IMAGENS_VITRINE = 60;
+const CHAVE_IMAGEM_VITRINE = /^(hero|genero:[A-Z]{1,20}|formato:[^<>"'&\u0000-\u001f]{1,40}|busca:[a-z]{1,20})$/;
 // Rastreamento (Configurações > Rastreamento, ver rastreamento.js): loja_gtm_id (contêiner do
 // GTM, vai para a vitrine) e loja_meta_pixel (Pixel ID). O token da CAPI fica em
 // meta_capi_token, cifrado: aqui só se sabe SE ele existe (capi_ativo), nunca o valor.
@@ -61,6 +77,7 @@ const PADRAO_NIX = {
   colunas_computador: COLUNAS.computador.padrao,
   instagram: '',
   whatsapp: '',
+  visual: 'expedicao',
 };
 
 // Textos de partida das lojas que não são de óculos (só onde a empresa não escreveu os
@@ -97,6 +114,7 @@ function lojaPadrao(empresa) {
     colunas_computador: COLUNAS.computador.padrao,
     instagram: '',
     whatsapp: '',
+    visual: 'padrao',
   };
 }
 
@@ -126,6 +144,46 @@ function colunasVitrine(loja) {
   const celular = lerColunas('celular', loja.colunas_celular) || COLUNAS.celular.padrao;
   const computador = lerColunas('computador', loja.colunas_computador) || COLUNAS.computador.padrao;
   return { celular, tablet: Math.min(computador, Math.max(celular, 3)), computador };
+}
+
+function lerVisual(v) {
+  return VISUAIS.includes(v) ? v : null;
+}
+
+function numeroEntre(v, min, max, padrao) {
+  const n = Number(v);
+  if (v === undefined || v === null || v === '' || !Number.isFinite(n)) return padrao;
+  return Math.min(max, Math.max(min, Math.round(n)));
+}
+
+// Aceita o objeto ou o texto JSON salvo. Devolve só as entradas válidas ({} se nada vale).
+// Com `estrito`, devolve null quando alguma entrada não vale (para o painel avisar).
+function lerImagensVitrine(v, estrito = false) {
+  let obj = v;
+  if (typeof v === 'string') {
+    try { obj = JSON.parse(v); } catch { return estrito ? null : {}; }
+  }
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return estrito ? null : {};
+  const saida = {};
+  const chaves = Object.keys(obj);
+  if (estrito && chaves.length > MAX_IMAGENS_VITRINE) return null;
+  for (const chave of chaves.slice(0, MAX_IMAGENS_VITRINE)) {
+    const item = obj[chave];
+    const url = item && typeof item === 'object' ? String(item.url || '') : null;
+    const valido = CHAVE_IMAGEM_VITRINE.test(chave) && url !== null && (url === '' || /^\/imagens\/[0-9a-f]{32}$/.test(url));
+    if (!valido) {
+      if (estrito) return null;
+      continue;
+    }
+    saida[chave] = {
+      url,
+      modo: item.modo === 'cheia' ? 'cheia' : 'recorte',
+      zoom: numeroEntre(item.zoom, 50, 300, 100),
+      x: numeroEntre(item.x, -50, 50, 0),
+      y: numeroEntre(item.y, -50, 50, 0),
+    };
+  }
+  return saida;
 }
 
 function lerNicho(v) {
@@ -166,6 +224,8 @@ function montarLoja(empresa, linhas) {
   for (const aparelho of Object.keys(COLUNAS)) {
     loja['colunas_' + aparelho] = lerColunas(aparelho, salvo.get('loja_colunas_' + aparelho)) || COLUNAS[aparelho].padrao;
   }
+  loja.visual = lerVisual(salvo.get('loja_visual')) || loja.visual || 'padrao';
+  loja.imagens_vitrine = lerImagensVitrine(salvo.get('loja_imagens_vitrine'));
   loja.instagram = lerInstagram(salvo.get('loja_instagram')) || '';
   loja.whatsapp = String(salvo.get('whatsapp_number') || '').replace(/\D/g, '');
   loja.logo = salvo.get('loja_logo') || '';
@@ -215,6 +275,16 @@ function renderizarPagina(html, loja) {
   const estilo = vitrine
     ? `  <style>:root { --colunas-celular: ${c.celular}; --colunas-tablet: ${c.tablet}; --colunas-computador: ${c.computador}; }${c.celular >= 4 ? SELO_APERTADO : ''}</style>\n`
     : '';
+  // Visual "expedição" (só a Nix por padrão): a folha e o script vão por cima da vitrine
+  // de sempre, e a classe no <body> liga as regras. As outras lojas não recebem nada disso.
+  const expedicao = vitrine && loja.visual === 'expedicao';
+  // Imagens escolhidas em Configurações > Imagens do site (só o visual expedição usa)
+  if (expedicao && loja.imagens_vitrine && Object.keys(loja.imagens_vitrine).length) publico.imagens = loja.imagens_vitrine;
+  if (expedicao) {
+    out = out.replace(/<body\b([^>]*)\sclass="([^"]*)"/, (m, antes, classes) => `<body${antes} class="${classes} visual-expedicao"`);
+    out = out.replace('</head>', '  <link rel="preconnect" href="https://fonts.googleapis.com">\n  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&display=swap">\n  <link rel="stylesheet" href="/vitrine-expedicao.css">\n</head>');
+    out = out.replace('</body>', '  <script src="/imagens-site.js"></script>\n  <script src="/vitrine-expedicao.js"></script>\n</body>');
+  }
   out = out.replace('</head>', `${estilo}  <script>window.LOJA = ${jsonParaScript(publico)};</script>\n</head>`);
   // GTM: o script o mais alto possível no <head> e o <noscript> logo depois do <body>.
   // A vitrine cria o dataLayer antes (no <head>, em rastreamento-vitrine.js).
@@ -226,4 +296,4 @@ function renderizarPagina(html, loja) {
   return out;
 }
 
-module.exports = { CAMPOS_TEXTO, NICHOS, lerInstagram, COLUNAS, lerColunas, colunasVitrine, PADRAO_NIX, lojaPadrao, lerNicho, limparTextoLoja, montarLoja, renderizarPagina, escapeHtml };
+module.exports = { CAMPOS_TEXTO, NICHOS, VISUAIS, lerVisual, lerImagensVitrine, MAX_IMAGENS_VITRINE, lerInstagram, COLUNAS, lerColunas, colunasVitrine, PADRAO_NIX, lojaPadrao, lerNicho, limparTextoLoja, montarLoja, renderizarPagina, escapeHtml };

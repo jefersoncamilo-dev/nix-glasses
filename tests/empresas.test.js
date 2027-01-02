@@ -144,7 +144,11 @@ describe('dados da loja', () => {
 describe('renderizarPagina', () => {
   const paginas = ['index.html', 'admin/index.html', 'admin/login.html', 'admin/acerto.html'];
   const ler = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
+  // O visual "expedição" (padrão da Nix) só acrescenta a classe no <body>, a folha, a fonte e o script
   const semScriptLoja = (html) => html
+    .replace(' visual-expedicao"', '"')
+    .replace(/  <link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\n  <link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2\?family=Marcellus&display=swap">\n  <link rel="stylesheet" href="\/vitrine-expedicao\.css">\n/, '')
+    .replace('  <script src="/imagens-site.js"></script>\n  <script src="/vitrine-expedicao.js"></script>\n', '')
     .replace(/  <style>:root \{ --colunas-celular: .*<\/style>\n/, '')
     .replace(/  <script>window\.LOJA = .*;<\/script>\n/, '');
 

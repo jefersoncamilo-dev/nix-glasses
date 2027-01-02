@@ -10,7 +10,7 @@ const ajustePrecosOculos = require('./ajuste-precos-oculos');
 const ajusteNomesCurtos = require('./ajuste-nomes-curtos');
 const nomeNix = require('./nome-nix');
 const { lerEmpresas, empresaDoHost, normalizarHost, identidadeBanco, hostInterno } = require('./empresas');
-const { CAMPOS_TEXTO, COLUNAS, lerColunas, lerInstagram, lerNicho, limparTextoLoja, montarLoja, renderizarPagina } = require('./loja');
+const { CAMPOS_TEXTO, COLUNAS, lerColunas, lerInstagram, lerNicho, lerVisual, lerImagensVitrine, limparTextoLoja, montarLoja, renderizarPagina } = require('./loja');
 const master = require('./master');
 const { importarProduto, baixarImagem, ErroImportacao } = require('./importar-produto');
 const { lerPedidoPdf, ErroPedidoPdf } = require('./pedido-fornecedor');
@@ -178,7 +178,7 @@ async function servirLogo(req, res, next) {
   next();
 }
 app.get('/logo.png', servirLogo);
-const PUBLIC_ROOT_FILES = new Set(['logo.png', 'favicon.ico', 'apple-touch-icon.png', 'robots.txt', 'rastreamento-vitrine.js']);
+const PUBLIC_ROOT_FILES = new Set(['logo.png', 'favicon.ico', 'apple-touch-icon.png', 'robots.txt', 'rastreamento-vitrine.js', 'vitrine-expedicao.css', 'vitrine-expedicao.js', 'imagens-site.js']);
 const SO_DA_PADRAO = new Set(['favicon.ico', 'apple-touch-icon.png']);
 app.get('/:file', (req, res, next) => {
   if (!PUBLIC_ROOT_FILES.has(req.params.file)) return next();
@@ -3478,6 +3478,12 @@ async function startServer() {
       if (typeof corpo.modo_simples !== 'boolean') return res.status(400).json({ error: 'Campo "modo_simples" inválido' });
       pares.push(['loja_modo_simples', corpo.modo_simples ? '1' : '0']);
     }
+    // Visual da vitrine: padrao (todas as lojas) ou expedicao (o da Nix)
+    if (corpo.visual !== undefined) {
+      const visual = lerVisual(corpo.visual);
+      if (!visual) return res.status(400).json({ error: 'Visual da vitrine inválido' });
+      pares.push(['loja_visual', visual]);
+    }
     if (corpo.provador !== undefined) {
       if (typeof corpo.provador !== 'boolean') return res.status(400).json({ error: 'Campo "provador" inválido' });
       pares.push(['loja_provador', corpo.provador ? '1' : '0']);
@@ -3706,6 +3712,80 @@ async function startServer() {
     }
   }
 
+  // ---------- Imagens do site (Configurações > Imagens do site, visual expedição) ----------
+  // loja_imagens_vitrine guarda, para a chamada e cada card de estilo, a foto escolhida
+  // (enviada aqui ou uma foto de produto), o modo, o zoom e a posição (ver loja.js).
+  // Uma foto enviada aqui que deixa de ser usada sai da tabela `imagens`, menos se for
+  // foto de produto, de anúncio ou a logo.
+  function idsImagensVitrine(imagens) {
+    return [...new Set(Object.values(imagens || {}).map((i) => idDaImagem(i.url)).filter(Boolean))];
+  }
+  async function apagarImagensSoltas(db, ids, loja, novas) {
+    const ficam = new Set([idDaImagem(loja.logo), ...idsImagensVitrine(novas)].filter(Boolean));
+    const sair = ids.filter((id) => !ficam.has(id));
+    if (!sair.length) return;
+    await db.query(
+      `DELETE FROM imagens i WHERE i.id = ANY($1)
+         AND NOT EXISTS (SELECT 1 FROM produtos p WHERE ('/imagens/' || i.id) = ANY(p.fotos || ARRAY[p.imagem_url]))
+         AND NOT EXISTS (SELECT 1 FROM anuncios a WHERE '/imagens/' || i.id IN (a.selo_url, a.imagem_url))`,
+      [sair]
+    );
+  }
+
+  async function handleSalvarImagensVitrine(req, res) {
+    const imagens = lerImagensVitrine((req.body || {}).imagens, true);
+    if (!imagens) return res.status(400).json({ error: 'Imagens do site inválidas' });
+    let client;
+    try {
+      client = await req.db.connect();
+      await client.query('BEGIN');
+      const loja = await lojaDaEmpresa(req.empresa);
+      await salvarConfiguracoes(client, [['loja_imagens_vitrine', JSON.stringify(imagens)]]);
+      await apagarImagensSoltas(client, idsImagensVitrine(loja.imagens_vitrine), loja, imagens);
+      await client.query('COMMIT');
+      cacheLoja.delete(req.empresa.slug);
+      res.json({ imagens: (await lojaDaEmpresa(req.empresa)).imagens_vitrine });
+    } catch (err) {
+      if (client) await client.query('ROLLBACK').catch(() => {});
+      console.error(err);
+      res.status(500).json({ error: 'Erro ao salvar as imagens do site' });
+    } finally {
+      if (client) client.release();
+    }
+  }
+
+  // Foto enviada para um lugar (campo foto1 + chave): já fica salva nesse lugar, mantendo
+  // modo, zoom e posição; a foto enviada antes para ele sai.
+  async function handleEnviarImagemVitrine(req, res) {
+    const file = req.fotosEnviadas[0];
+    const chave = String((req.body || {}).chave || '');
+    if (!file) return res.status(400).json({ error: 'Envie a imagem' });
+    let client;
+    try {
+      const loja = await lojaDaEmpresa(req.empresa);
+      const atual = loja.imagens_vitrine || {};
+      client = await req.db.connect();
+      await client.query('BEGIN');
+      const url = await salvarImagem(client, file);
+      const imagens = lerImagensVitrine({ ...atual, [chave]: { ...(atual[chave] || {}), url } }, true);
+      if (!imagens) {
+        await client.query('ROLLBACK');
+        return res.status(400).json({ error: 'Lugar da imagem inválido' });
+      }
+      await salvarConfiguracoes(client, [['loja_imagens_vitrine', JSON.stringify(imagens)]]);
+      await apagarImagensSoltas(client, idsImagensVitrine(atual), loja, imagens);
+      await client.query('COMMIT');
+      cacheLoja.delete(req.empresa.slug);
+      res.json({ url, imagens: (await lojaDaEmpresa(req.empresa)).imagens_vitrine });
+    } catch (err) {
+      if (client) await client.query('ROLLBACK').catch(() => {});
+      console.error(err);
+      res.status(500).json({ error: 'Erro ao enviar a imagem' });
+    } finally {
+      if (client) client.release();
+    }
+  }
+
   async function handleDeleteLogo(req, res) {
     try {
       const anterior = idDaImagem((await lojaDaEmpresa(req.empresa)).logo);
@@ -3812,11 +3892,13 @@ async function startServer() {
         if (acessorios === true) tabelas.push('acessorios', 'compras_acessorio');
         tabelas.push('pedidos_fornecedor', 'movimentos_estoque');
         await client.query(`TRUNCATE ${tabelas.join(', ')} RESTART IDENTITY`);
-        // Sem produtos, as únicas imagens que ainda servem são a logo e as dos anúncios
+        // Sem produtos, as únicas imagens que ainda servem são a logo, as dos anúncios e as
+        // enviadas em Imagens do site
+        const doSite = idsImagensVitrine((await lojaDaEmpresa(req.empresa)).imagens_vitrine);
         await client.query(
-          `DELETE FROM imagens i WHERE i.id IS DISTINCT FROM $1
+          `DELETE FROM imagens i WHERE i.id IS DISTINCT FROM $1 AND NOT (i.id = ANY($2))
              AND NOT EXISTS (SELECT 1 FROM anuncios a WHERE '/imagens/' || i.id IN (a.selo_url, a.imagem_url))`,
-          [logo]
+          [logo, doSite]
         );
       } else {
         const fotos = await client.query(
@@ -4868,6 +4950,8 @@ async function startServer() {
   app.put('/api/admin/loja', exigirArea('config'), handleUpdateLoja);
   app.post('/api/admin/loja/logo', exigirArea('config'), uploadImagem, handleUpdateLogo);
   app.delete('/api/admin/loja/logo', exigirArea('config'), handleDeleteLogo);
+  app.put('/api/admin/loja/imagens-vitrine', exigirArea('config'), handleSalvarImagensVitrine);
+  app.post('/api/admin/loja/imagens-vitrine/foto', exigirArea('config'), uploadImagem, handleEnviarImagemVitrine);
   app.get('/api/admin/zerar', soDono, handleContagemZerar);
   app.post('/api/admin/zerar', soDono, handleZerarDados);
   app.get('/api/admin/zerar/:cadastro', soDono, handlePreviaZerarCadastro);

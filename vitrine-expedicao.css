@@ -1,0 +1,313 @@
+/* Visual "expedição" da vitrine (só a Nix por padrão; Configurações > Dados da loja >
+   Visual da vitrine). Vem do desenho "NIX Glasses: vitrine e maleta": fundo grafite,
+   detalhes dourados, botões marfim, WhatsApp verde, fonte Marcellus na marca.
+   Tudo aqui fica preso em body.visual-expedicao, então as outras lojas não mudam.
+   As partes novas (chamada, como funciona, cards de estilo, "Não achou seu modelo?")
+   são montadas por vitrine-expedicao.js. */
+
+/* .visual-expedicao-previa: a prévia de Configurações > Imagens do site, no painel */
+body.visual-expedicao, .visual-expedicao-previa {
+  --canvas: #141412;
+  --surface: #1e1f1c;
+  --surface-raised: #2d2e2b;
+  --bar: #3a3b36;
+  --line: #333430;
+  --photo: #e7e4de;
+  --ivory: #e8e8e4;
+  --on-ivory: #141412;
+  --text: #f7f6f2;
+  --text-muted: #a6a69f;
+  --gold: #c9a35f;
+  --gold-soft: #e2caa5;
+  --gold-surface: #27241c;
+  --gold-line: #4a4232;
+  --green: #2c7d4a;
+  --stone: #5a5952;
+  --scrim: rgba(20, 20, 18, 0.78);
+  /* As cores de sempre da vitrine passam a ser as do desenho */
+  --nix-bg: var(--canvas);
+  --nix-surface: var(--surface);
+  --nix-card: var(--surface);
+  --nix-border: var(--line);
+  --nix-text: var(--text);
+  --nix-muted: var(--text-muted);
+  background: var(--canvas) !important;
+  color: var(--text) !important;
+}
+body.visual-expedicao :focus-visible { outline-color: var(--gold) !important; }
+
+/* ---------- Botões do desenho ---------- */
+.visual-expedicao .nx-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid transparent; border-radius: 6px; background: var(--ivory); color: var(--on-ivory); font-size: 14px; line-height: 20px; font-weight: 600; white-space: nowrap; cursor: pointer; text-decoration: none; transition: background-color .15s, border-color .15s; }
+.visual-expedicao .nx-btn:hover { background: var(--photo); }
+.visual-expedicao .nx-btn svg { width: 18px; height: 18px; flex: none; }
+.visual-expedicao .nx-btn--quiet, .visual-expedicao .nx-btn--quiet:hover { background: var(--surface-raised); color: var(--text); font-weight: 500; }
+.visual-expedicao .nx-btn--whats, .visual-expedicao .nx-btn--whats:hover { background: var(--green); color: #fff; }
+.visual-expedicao .nx-btn--block { width: 100%; }
+
+/* ---------- Topo: marca em dourado, busca, conta e "Maleta (n)" ---------- */
+.visual-expedicao > header { background: var(--canvas) !important; border-color: var(--line) !important; backdrop-filter: none !important; }
+.visual-expedicao .topo-celular { height: 60px !important; }
+.visual-expedicao .topo-celular > a img, .visual-expedicao #brandFallback, .visual-expedicao [data-loja="complemento"] { display: none !important; }
+.visual-expedicao .nx-brand { font-family: "Marcellus", "Times New Roman", serif !important; font-size: 22px; line-height: 28px; letter-spacing: .04em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
+.visual-expedicao #nxBuscar { display: inline-grid; place-items: center; width: 40px; height: 44px; border-radius: 6px; color: var(--text); }
+.visual-expedicao #nxBuscar:hover { background: var(--surface-raised); }
+.visual-expedicao #nxBuscar svg { width: 20px; height: 20px; }
+.visual-expedicao #btnCliente { color: var(--text) !important; padding: 0 10px !important; height: 44px; }
+.visual-expedicao #btnCliente svg { width: 20px; height: 20px; stroke-width: 1.5; }
+.visual-expedicao #btnMaleta { height: 36px !important; padding: 0 10px !important; border-radius: 6px !important; border: 1px solid var(--line) !important; background: var(--surface-raised) !important; color: var(--text); gap: 6px; font-size: 13px; font-weight: 500; }
+.visual-expedicao #btnMaleta svg { width: 16px; height: 16px; }
+.visual-expedicao #btnMaleta [data-pedido="Pedido"], .visual-expedicao #maletaCount { display: none !important; }
+.visual-expedicao .nx-maleta-rotulo { font-variant-numeric: tabular-nums; }
+.visual-expedicao nav a { color: var(--text-muted) !important; }
+@media (max-width: 639px) {
+  .visual-expedicao .topo-celular { display: flex !important; justify-content: space-between; }
+  .visual-expedicao #abrirMenu { display: none !important; }
+  .visual-expedicao #btnCliente { display: flex !important; padding: 0 !important; width: 40px; justify-content: center; }
+  .visual-expedicao #clienteHeader { display: none !important; }
+  .visual-expedicao .topo-celular > div:last-child { gap: 0 !important; }
+}
+
+/* Faixa dourada de pronta-entrega logo abaixo do topo */
+.visual-expedicao #seloProntaEntrega { display: none !important; }
+.visual-expedicao .nx-strip { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 6px 16px; background: var(--gold-surface); color: var(--text-muted); font-size: 12px; line-height: 16px; text-align: center; }
+.visual-expedicao .nx-strip strong { font-weight: 600; color: var(--gold-soft); }
+.visual-expedicao .nx-strip svg { width: 16px; height: 16px; flex: none; color: var(--gold); }
+
+/* ---------- Início: chamada com foto de um modelo ---------- */
+.visual-expedicao .nx-hero { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 420px; padding: 24px 16px; overflow: hidden; color: var(--text); background: radial-gradient(circle at 78% 24%, #4a482f 0 130px, transparent 131px), radial-gradient(circle at 74% 26%, #343525 0 210px, transparent 211px), #23251a; }
+.visual-expedicao .nx-hero__foto { position: absolute; top: 28px; right: -30px; width: 300px; height: 300px; border-radius: 50%; background: var(--photo); overflow: hidden; }
+.visual-expedicao .nx-hero__foto[hidden] { display: none; }
+.visual-expedicao .nx-hero__foto img { position: absolute; top: 20%; left: 12%; width: 76%; height: 60%; max-width: none; object-fit: contain; mix-blend-mode: multiply; filter: brightness(1.05) contrast(1.05); transform: translate(var(--nx-x, 0), var(--nx-y, 0)) scale(var(--nx-zoom, 1)) rotate(-8deg); }
+.visual-expedicao .nx-hero::after { content: ""; position: absolute; inset: 30% 0 0; background: linear-gradient(transparent, var(--scrim) 45%, var(--canvas)); pointer-events: none; }
+.visual-expedicao .nx-hero__body { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 12px; max-width: 1280px; width: 100%; margin: 0 auto; }
+.visual-expedicao .nx-hero h1 { margin: 0; font-size: 28px; line-height: 34px; font-weight: 600; text-transform: uppercase; text-wrap: balance; max-width: 340px; }
+.visual-expedicao .nx-hero p { margin: 0; max-width: 320px; font-size: 14px; line-height: 20px; color: var(--text); }
+.visual-expedicao .nx-hero__acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Botões que já existiam (WhatsApp, Instagram e a promoção do momento) entram na chamada */
+.visual-expedicao .nx-hero__acoes .btn-rede { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 6px; font-size: 14px; font-weight: 600; box-shadow: none; border: 1px solid transparent; text-decoration: none; }
+.visual-expedicao .nx-hero__acoes .btn-rede.hidden { display: none; }
+.visual-expedicao .nx-hero__acoes .btn-rede svg { width: 18px; height: 18px; }
+.visual-expedicao .nx-hero__acoes .btn-rede-whatsapp { background: var(--green) !important; color: #fff !important; }
+.visual-expedicao .nx-hero__acoes .btn-rede-instagram { background: var(--surface-raised) !important; color: var(--text) !important; font-weight: 500; }
+.visual-expedicao .nx-hero__acoes .promocoes-filtro .btn { min-height: 44px; border-radius: 6px; background: transparent; color: var(--gold); border: 1px solid var(--gold); box-shadow: none; }
+.visual-expedicao .nx-hero__acoes .promocoes-filtro .btn[aria-pressed="true"] { background: var(--gold); color: var(--on-ivory); }
+@media (min-width: 640px) {
+  .visual-expedicao .nx-hero { min-height: 460px; padding: 40px 32px; }
+  .visual-expedicao .nx-hero__foto { width: 380px; height: 380px; right: 8%; top: 40px; }
+  .visual-expedicao .nx-hero h1 { font-size: 40px; line-height: 46px; max-width: 520px; }
+  .visual-expedicao .nx-hero p { max-width: 440px; }
+}
+
+/* O topo antigo fica só com o que não tem lugar no desenho (Provador, se ligado, e as promoções em imagem) */
+.visual-expedicao #hero { background: var(--canvas) !important; padding: 0 !important; }
+.visual-expedicao #hero h1, .visual-expedicao #hero p[data-loja="descricao"], .visual-expedicao #redesTopo, .visual-expedicao #abrirComoFunciona, .visual-expedicao #heroColecao { display: none !important; }
+.visual-expedicao #hero > div > *:not(.hidden) { margin-top: 16px; margin-bottom: 8px; }
+
+/* ---------- Como funciona e "Explore por estilo" ---------- */
+.visual-expedicao .nx-inicio { max-width: 1280px; margin: 0 auto; padding: 24px 16px 8px; display: flex; flex-direction: column; gap: 32px; }
+.visual-expedicao .nx-info { display: flex; align-items: center; gap: 12px; width: 100%; padding: 16px; border: 1px solid var(--gold-line); border-radius: 10px; background: var(--gold-surface); color: var(--text); text-align: left; cursor: pointer; }
+.visual-expedicao .nx-info__icone { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 999px; background: var(--gold-line); color: var(--gold-soft); }
+.visual-expedicao .nx-info__icone svg { width: 20px; height: 20px; }
+.visual-expedicao .nx-info h2, .visual-expedicao .nx-info h3 { margin: 0 0 2px; font-size: 14px; line-height: 20px; font-weight: 600; }
+.visual-expedicao .nx-info p { margin: 0; font-size: 13px; line-height: 18px; color: var(--text-muted); }
+.visual-expedicao .nx-titulo h2, .visual-expedicao .nx-titulo h1 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: .01em; text-transform: uppercase; color: var(--text); }
+.visual-expedicao .nx-titulo p { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: var(--text-muted); }
+.visual-expedicao .nx-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 4px 16px; margin: -4px -16px; }
+.visual-expedicao .nx-chips::-webkit-scrollbar { display: none; }
+.visual-expedicao .nx-chip { flex: none; height: 36px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text-muted); font-size: 13px; line-height: 16px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.visual-expedicao .nx-chip[aria-pressed="true"] { background: var(--ivory); border-color: var(--ivory); color: var(--on-ivory); }
+.visual-expedicao .nx-estilos { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 640px) { .visual-expedicao .nx-estilos { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .visual-expedicao .nx-estilos { grid-template-columns: repeat(3, 1fr); } }
+.visual-expedicao .nx-estilo { --tom: #6c685e; --tom-luz: #7d796e; position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; height: 160px; padding: 16px; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: linear-gradient(90deg, rgba(20, 20, 18, .38), rgba(20, 20, 18, 0) 55%), var(--tom); color: var(--text); text-align: left; cursor: pointer; }
+.visual-expedicao .nx-estilo--tom1 { --tom: #57544b; --tom-luz: #67645a; }
+.visual-expedicao .nx-estilo--tom2 { --tom: #6b5f4d; --tom-luz: #7d705c; }
+.visual-expedicao .nx-estilo--tom3 { --tom: #5f5b52; --tom-luz: #716c61; }
+.visual-expedicao .nx-estilo[hidden] { display: none; }
+.visual-expedicao .nx-estilo:hover { border-color: var(--gold); }
+/* A foto fica inteira do lado direito, sobre um círculo um pouco mais claro; o fundo branco
+   da foto some no tom do card (multiply), sem caixa nem corte */
+.visual-expedicao .nx-estilo__foto { position: absolute; top: 0; right: 0; bottom: 0; width: 58%; }
+.visual-expedicao .nx-estilo__foto::before { content: ""; position: absolute; top: 50%; left: 50%; width: 150px; height: 150px; border-radius: 50%; background: var(--tom-luz); transform: translate(-50%, -50%); }
+.visual-expedicao .nx-estilo__foto img { position: absolute; top: 14px; right: 12px; bottom: 14px; left: 0; width: calc(100% - 12px); height: calc(100% - 28px); max-width: none; object-fit: contain; object-position: center; mix-blend-mode: multiply; filter: brightness(1.06) contrast(1.06); transform: translate(var(--nx-x, 0), var(--nx-y, 0)) scale(var(--nx-zoom, 1)) rotate(var(--nx-giro, -4deg)); }
+.visual-expedicao .nx-estilo--tom1, .visual-expedicao .nx-estilo--tom3 { --nx-giro: 4deg; }
+.visual-expedicao .nx-estilo__foto[hidden] { display: none; }
+.visual-expedicao .nx-estilo__icone { position: absolute; top: 50%; right: 28px; transform: translateY(-60%); color: var(--gold-soft); opacity: .9; }
+.visual-expedicao .nx-estilo__icone svg { width: 120px; height: 54px; }
+.visual-expedicao .nx-estilo__texto { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 2px; max-width: 44%; }
+.visual-expedicao .nx-estilo strong { font-size: 18px; line-height: 22px; font-weight: 600; letter-spacing: .01em; text-transform: uppercase; text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+.visual-expedicao .nx-estilo small { font-size: 12px; line-height: 16px; color: var(--text); opacity: .9; }
+
+/* ---------- Coleção ---------- */
+.visual-expedicao #catalogo { background: var(--canvas) !important; padding-top: 24px; }
+.visual-expedicao .nx-colecao-topo { display: flex; flex-direction: column; gap: 16px; margin-bottom: 12px; }
+.visual-expedicao .nx-colecao-topo .busca-vitrine { margin: 0; max-width: none; }
+.visual-expedicao .busca-vitrine input { height: 48px; border-radius: 6px; background: var(--surface); border-color: var(--line); font-size: 16px; }
+.visual-expedicao .busca-vitrine input:focus { border-color: var(--gold); }
+/* Feminino/masculino e formato agora são os cards do início: a barra de chips some.
+   Ficam a promoção escolhida e, dentro de um formato, Pronta entrega / Sob encomenda. */
+.visual-expedicao #barraFiltros { position: static !important; background: transparent !important; border: 0 !important; backdrop-filter: none !important; padding: 0 !important; margin: 0 0 8px !important; }
+.visual-expedicao #barraFiltros h2, .visual-expedicao #chipsGenero, .visual-expedicao #chipsFormato, .visual-expedicao .linha-selecao:not(:has(select:not(.hidden))) { display: none !important; }
+.visual-expedicao #barraFiltros:not(:has(#chipPromocao:not(.hidden), #filtroPilulas:not(.hidden), select:not(.hidden))) { display: none !important; }
+.visual-expedicao #barraFiltros .chip-formato { border-color: var(--line); background: var(--surface); color: var(--text-muted); font-size: 13px; min-height: 36px; padding: 0 16px; }
+.visual-expedicao #barraFiltros .chip-formato[aria-pressed="true"] { background: var(--ivory); border-color: var(--ivory); color: var(--on-ivory); box-shadow: none; }
+.visual-expedicao #guiaCatalogo { display: none !important; }
+.visual-expedicao .titulo-lista { display: flex !important; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 12px; min-height: 36px; }
+.visual-expedicao .titulo-lista b { font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.visual-expedicao .titulo-lista span { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+.visual-expedicao .nx-limpar { flex: none; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--gold-line); background: var(--gold-surface); color: var(--gold-soft); font-size: 12px; font-weight: 500; cursor: pointer; }
+.visual-expedicao .nx-limpar[hidden] { display: none; }
+
+/* Cards: foto em fundo claro, nome numa linha, material, preço e o botão da maleta */
+.visual-expedicao #catalogoGrid { gap: 12px !important; }
+.visual-expedicao .card-produto { border: 1px solid var(--line) !important; border-radius: 10px !important; background: var(--surface) !important; }
+.visual-expedicao .card-produto:hover { border-color: var(--gold-line) !important; transform: none; box-shadow: none; }
+.visual-expedicao .card-produto > div:first-child { padding: 0 !important; }
+.visual-expedicao .card-produto .foto-moldura { border-radius: 0 !important; background: var(--photo) !important; aspect-ratio: 5 / 4 !important; }
+.visual-expedicao .card-produto .foto-moldura > button { mix-blend-mode: multiply; }
+.visual-expedicao .card-produto .selo-card { top: 8px !important; left: 8px !important; height: 20px; padding: 0 7px !important; border-radius: 6px !important; font-size: 10px !important; font-weight: 600; letter-spacing: .05em; backdrop-filter: none; }
+.visual-expedicao .card-produto [data-selo-pronta] { background: var(--green) !important; color: #fff; }
+.visual-expedicao .card-produto [data-selo-pronta] > span { background: currentColor !important; width: 5px !important; height: 5px !important; }
+.visual-expedicao .card-produto [data-selo-encomenda] { background: var(--stone) !important; }
+.visual-expedicao .btn-foto-maleta, .visual-expedicao [data-selo-maleta] { display: none !important; }
+.visual-expedicao .card-produto .card-info { display: flex !important; flex-direction: column !important; flex-wrap: nowrap !important; align-items: stretch !important; gap: 2px; padding: 10px !important; }
+.visual-expedicao .card-info > h3 { order: 0 !important; min-height: 0 !important; margin: 0 !important; color: var(--text) !important; font-size: 14px !important; line-height: 20px !important; font-weight: 500 !important; -webkit-line-clamp: 1 !important; display: -webkit-box; }
+.visual-expedicao .card-info > [data-tags-card] { display: block !important; order: 0 !important; margin: 0 !important; font-size: 12px !important; line-height: 16px; color: var(--text-muted) !important; }
+.visual-expedicao .card-info > [data-cores-card] { order: 0 !important; margin: 4px 0 0 !important; }
+.visual-expedicao .card-info > [data-preco-card] { order: 0 !important; flex: none !important; margin: 4px 0 0 !important; display: block !important; }
+.visual-expedicao .card-info > [data-preco-card] > span { display: inline !important; }
+.visual-expedicao .card-info > [data-preco-card] > span:last-child { font-size: 14px !important; line-height: 20px; font-weight: 600 !important; font-variant-numeric: tabular-nums; }
+.visual-expedicao .card-info > [data-preco-card] [data-preco-antes] { font-size: 12px !important; margin-right: 4px; }
+.visual-expedicao .card-info > [data-acao-maleta] { display: block !important; order: 0 !important; margin-top: 8px; }
+.visual-expedicao .card-produto .btn-maleta { min-height: 44px; width: 100%; padding: 0 4px; border-radius: 6px; background: var(--surface-raised) !important; color: var(--text) !important; border: 1px solid transparent !important; box-shadow: none !important; font-size: 13px; font-weight: 500; filter: none; }
+.visual-expedicao .card-produto .btn-maleta[aria-pressed="true"] { background: transparent !important; border-color: var(--gold) !important; color: var(--gold) !important; }
+.visual-expedicao .card-produto .btn-maleta.btn-sucesso { background: var(--green) !important; color: #fff !important; }
+.visual-expedicao .btn-maleta > span { display: none !important; }
+.visual-expedicao .btn-maleta > span.rotulo-expedicao { display: inline !important; }
+.visual-expedicao .btn-maleta.btn-sucesso > span.sr-only { display: inline !important; }
+/* "Não achou seu modelo?" no fim da grade */
+.visual-expedicao .nx-nao-achou { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 16px; border: 1px solid var(--gold-line); border-radius: 10px; background: var(--gold-surface); color: var(--text); }
+.visual-expedicao .nx-nao-achou h3 { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; }
+.visual-expedicao .nx-nao-achou p { margin: 0; font-size: 12px; line-height: 16px; color: var(--text-muted); }
+.visual-expedicao .nx-nao-achou .nx-btn { min-height: 44px; font-size: 13px; }
+.visual-expedicao #emptyState h3 { color: var(--text) !important; }
+
+/* Barra da maleta: faixa inteira no rodapé, "Sua maleta está vazia · Ver maleta" */
+.visual-expedicao .btn.barra-maleta { left: 0 !important; right: 0 !important; bottom: 0 !important; width: auto !important; min-height: 56px; padding: 0 16px calc(env(safe-area-inset-bottom, 0px)) !important; border-radius: 0 !important; border: 0 !important; border-top: 1px solid var(--line) !important; background: var(--bar) !important; color: var(--text); justify-content: center !important; gap: 8px !important; box-shadow: none !important; }
+.visual-expedicao .barra-maleta svg { color: var(--gold-soft) !important; }
+.visual-expedicao #barraMaletaTexto { font-size: 14px; font-weight: 400; }
+.visual-expedicao #barraMaletaTexto::after { content: " ·"; }
+.visual-expedicao .barra-maleta-acao, .visual-expedicao .barra-maleta.vazia .barra-maleta-acao { min-height: 44px; padding: 0 !important; background: none !important; border: 0 !important; color: var(--text) !important; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--gold); box-shadow: none !important; }
+.visual-expedicao .barra-maleta-acao svg { display: none; }
+@media (min-width: 640px) { .visual-expedicao .btn.barra-maleta { left: auto !important; right: 24px !important; bottom: 24px !important; border-radius: 10px !important; border: 1px solid var(--line) !important; padding: 0 20px !important; } }
+
+/* Sobre e rodapé no mesmo tom */
+.visual-expedicao #sobre { background: var(--surface) !important; border-color: var(--line) !important; }
+.visual-expedicao #sobre h2, .visual-expedicao footer [data-loja="marca"] { font-family: "Marcellus", serif !important; color: var(--gold) !important; background: none !important; -webkit-text-fill-color: var(--gold); font-weight: 400 !important; text-transform: uppercase; }
+.visual-expedicao #whatsappLink { background: var(--green) !important; color: #fff !important; border-radius: 6px !important; box-shadow: none !important; }
+.visual-expedicao footer { background: var(--canvas) !important; border-color: var(--line) !important; }
+
+/* ---------- Produto: tela escura (no celular ocupa a tela toda) ---------- */
+.visual-expedicao #modalDetalhes > div { background: var(--canvas) !important; color: var(--text); border: 1px solid var(--line); }
+.visual-expedicao #fecharDetalhes { background: var(--surface-raised) !important; color: var(--text) !important; box-shadow: none !important; }
+.visual-expedicao #detalhesConteudo [data-foto-principal] { background: var(--photo) !important; border-radius: 10px !important; }
+.visual-expedicao #detalhesConteudo [data-foto-principal] > img { mix-blend-mode: multiply; }
+.visual-expedicao #detalhesConteudo [data-foto-principal] button { background: rgba(20, 20, 18, .72) !important; color: var(--text) !important; }
+.visual-expedicao #detalhesConteudo .miniaturas button { border-color: transparent !important; border-radius: 6px; background: var(--photo); }
+.visual-expedicao #detalhesConteudo .miniaturas button[aria-current="true"] { border-color: var(--gold) !important; opacity: 1; }
+.visual-expedicao #detalhesConteudo .miniaturas img { mix-blend-mode: multiply; }
+.visual-expedicao #detalhesConteudo h3 { color: var(--text) !important; font-size: 22px !important; line-height: 28px !important; font-weight: 600 !important; letter-spacing: -.01em; }
+/* O código (Ref) é do painel: a cliente vê material e formato no lugar */
+.visual-expedicao #detalhesConteudo h3 + p { display: none !important; }
+.visual-expedicao .nx-meta-produto { margin: 0 0 8px; font-size: 14px; line-height: 20px; color: var(--text-muted); }
+.visual-expedicao #detalhesConteudo .text-gray-900 { color: var(--text) !important; }
+.visual-expedicao #detalhesConteudo .text-gray-600, .visual-expedicao #detalhesConteudo .text-gray-500, .visual-expedicao #detalhesConteudo .text-gray-400 { color: var(--text-muted) !important; }
+.visual-expedicao #detalhesConteudo p.text-xl, .visual-expedicao #detalhesConteudo [data-preco-promocional] { font-size: 18px !important; line-height: 24px; font-weight: 600 !important; }
+.visual-expedicao #detalhesConteudo span.bg-green-100 { background: var(--green) !important; color: #fff !important; border-radius: 6px !important; font-size: 10px !important; font-weight: 600; letter-spacing: .05em; padding: 2px 7px !important; }
+.visual-expedicao #detalhesConteudo [data-aviso-encomenda] { background: var(--surface) !important; border-color: var(--line) !important; }
+.visual-expedicao #detalhesConteudo [data-aviso-encomenda] p { color: var(--text) !important; }
+.visual-expedicao #detalhesConteudo [data-aviso-encomenda] span.bg-blue-600 { background: var(--stone) !important; border-radius: 6px; }
+.visual-expedicao #detalhesConteudo .btn { border-radius: 6px !important; box-shadow: none !important; filter: none !important; }
+.visual-expedicao #detalhesConteudo .btn-maleta { background: var(--ivory) !important; color: var(--on-ivory) !important; border-color: var(--ivory) !important; min-height: 44px; font-size: 14px; }
+.visual-expedicao #detalhesConteudo .btn-maleta[aria-pressed="true"] { background: transparent !important; color: var(--gold) !important; border-color: var(--gold) !important; }
+.visual-expedicao #detalhesConteudo .btn-whatsapp, .visual-expedicao #detalhesConteudo .btn-whatsapp-claro { background: var(--green) !important; color: #fff !important; border-color: var(--green) !important; }
+.visual-expedicao #detalhesConteudo .btn-secundario { background: var(--surface-raised) !important; color: var(--text) !important; border-color: transparent !important; font-weight: 500; }
+.visual-expedicao #detalhesConteudo [data-cores] button, .visual-expedicao #detalhesConteudo [data-cores-celular] button { background: var(--photo); }
+.visual-expedicao #detalhesConteudo .detalhes-tecnicos { border: 0 !important; border-top: 1px solid var(--line) !important; border-radius: 0 !important; }
+.visual-expedicao #detalhesConteudo .detalhes-tecnicos summary { padding-left: 0; padding-right: 0; color: var(--text) !important; }
+.visual-expedicao #detalhesConteudo .detalhes-tecnicos dl { display: block !important; padding: 0 !important; }
+.visual-expedicao #detalhesConteudo .detalhes-tecnicos dt { float: left; clear: left; padding: 12px 0; color: var(--text-muted) !important; }
+.visual-expedicao #detalhesConteudo .detalhes-tecnicos dd { margin: 0; padding: 12px 0; text-align: right; border-bottom: 1px solid var(--line); color: var(--text) !important; }
+.visual-expedicao #detalhesConteudo [data-maleta-rodape] { background: rgba(20, 20, 18, .95) !important; border-color: var(--line) !important; }
+.visual-expedicao .nx-voltar { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 8px 0 0; color: var(--text); font-size: 14px; font-weight: 500; background: none; border: 0; cursor: pointer; }
+.visual-expedicao .nx-voltar svg { width: 20px; height: 20px; }
+.visual-expedicao #detalhesConteudo .nx-info { margin-top: 24px; cursor: default; }
+@media (max-width: 639px) {
+  .visual-expedicao #modalDetalhes { padding: 0 !important; align-items: stretch !important; }
+  .visual-expedicao #modalDetalhes > div { max-height: none !important; height: 100%; border-radius: 0 !important; border: 0; }
+  .visual-expedicao #detalhesConteudo [data-foto-principal] { aspect-ratio: 1 / 1 !important; }
+  .visual-expedicao #fecharDetalhes { top: 8px !important; right: 12px !important; }
+}
+
+/* ---------- Maleta: gaveta escura ---------- */
+.visual-expedicao .gaveta-maleta { background: var(--canvas) !important; color: var(--text); border-left: 1px solid var(--line); }
+.visual-expedicao #modalMaleta .border-gray-200 { border-color: var(--line) !important; }
+.visual-expedicao #maletaTitulo { color: var(--text) !important; font-size: 18px !important; font-weight: 600 !important; text-transform: uppercase; letter-spacing: .01em; }
+.visual-expedicao #modalMaleta .text-gray-900, .visual-expedicao #modalMaleta .text-gray-800 { color: var(--text) !important; }
+.visual-expedicao #modalMaleta .text-gray-600, .visual-expedicao #modalMaleta .text-gray-500, .visual-expedicao #modalMaleta .text-gray-400, .visual-expedicao #modalMaleta .text-gray-300 { color: var(--text-muted) !important; }
+.visual-expedicao #fecharMaleta { color: var(--text) !important; }
+.visual-expedicao #fecharMaleta:hover { background: var(--surface-raised) !important; }
+.visual-expedicao #modalMaleta .chrome-btn { background: var(--gold-line); color: var(--gold-soft); }
+.visual-expedicao #maletaItens > div { background: var(--surface) !important; border: 1px solid var(--line) !important; border-radius: 10px !important; padding: 8px !important; }
+.visual-expedicao #maletaItens > div > img, .visual-expedicao #maletaItens > div > div:first-child:not(.flex-1) { width: 104px !important; height: 84px !important; border-radius: 6px !important; background: var(--photo) !important; mix-blend-mode: normal; }
+.visual-expedicao #maletaItens > div > img { object-fit: contain !important; }
+.visual-expedicao #maletaItens p.font-medium { font-size: 14px; font-weight: 500; }
+.visual-expedicao #maletaItens [role="group"] { background: var(--surface-raised) !important; }
+.visual-expedicao #maletaItens [role="group"] button[aria-pressed="true"] { background: var(--ivory) !important; color: var(--on-ivory) !important; }
+.visual-expedicao #maletaItens [role="group"] button[aria-pressed="false"] { color: var(--text-muted) !important; }
+.visual-expedicao #maletaItens button.text-red-500 { color: var(--text-muted) !important; width: 44px; height: 44px; display: grid; place-items: center; }
+.visual-expedicao .nx-mais-modelos { margin-top: 4px; }
+.visual-expedicao #formaEntrega { grid-template-columns: 1fr !important; gap: 8px !important; }
+.visual-expedicao .opcao-entrega { min-height: 60px; padding: 10px 16px !important; border: 1px solid var(--line) !important; border-radius: 10px !important; background: var(--surface) !important; color: var(--text) !important; font-size: 14px !important; font-weight: 500; flex-direction: row-reverse; justify-content: space-between; }
+.visual-expedicao .opcao-entrega small { display: block; font-size: 12px; line-height: 16px; font-weight: 400; color: var(--text-muted); }
+.visual-expedicao .opcao-entrega:has(input:checked) { border-color: var(--gold) !important; }
+.visual-expedicao .opcao-entrega input { accent-color: var(--gold); width: 20px; height: 20px; flex: none; }
+.visual-expedicao #modalMaleta input:not([type="radio"]):not([type="checkbox"]) { color-scheme: dark; background: var(--surface) !important; border-color: var(--line) !important; color: var(--text) !important; }
+.visual-expedicao #modalMaleta input:focus { --tw-ring-color: var(--gold) !important; }
+.visual-expedicao #lembrarDados { accent-color: var(--gold) !important; }
+.visual-expedicao #maletaFooter { background: var(--canvas) !important; border-color: var(--line) !important; }
+.visual-expedicao #maletaTotal { color: var(--text) !important; font-size: 18px !important; font-weight: 600 !important; }
+.visual-expedicao #finalizarPedido { background: var(--green) !important; color: #fff !important; border-radius: 6px !important; box-shadow: none !important; min-height: 48px; }
+.visual-expedicao #verModelosMaleta { background: var(--ivory) !important; color: var(--on-ivory) !important; border-radius: 6px !important; box-shadow: none !important; }
+.visual-expedicao #maletaVazia svg { color: var(--gold) !important; }
+
+/* Como funciona, menu e área do cliente no mesmo tom */
+.visual-expedicao #modalComoFunciona > div, .visual-expedicao .menu-celular-painel { background: var(--surface) !important; border-color: var(--line) !important; }
+@media (prefers-reduced-motion: reduce) { .visual-expedicao .nx-btn { transition: none; } }
+
+/* ---------- Ajustes finos ---------- */
+.visual-expedicao #detalhesConteudo .nx-info h3 { font-size: 14px !important; line-height: 20px !important; margin: 0 0 2px !important; }
+.visual-expedicao #detalhesConteudo .nx-info h3 + p { display: block !important; }
+.visual-expedicao #detalhesConteudo .flex.gap-2.sm\:flex-col { flex-direction: column; }
+.visual-expedicao #detalhesConteudo [data-aviso-encomenda] .flex.gap-2 { flex-direction: column; }
+.visual-expedicao #detalhesConteudo [data-aviso-encomenda] .flex-1.sm\:hidden { display: block; }
+.visual-expedicao .titulo-lista b { flex: none; max-width: 60%; }
+.visual-expedicao .titulo-lista span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: right; }
+.visual-expedicao #maletaItens > div > img { mix-blend-mode: multiply; }
+.visual-expedicao .opcao-entrega input { appearance: none; -webkit-appearance: none; border: 2px solid var(--text-muted); border-radius: 50%; background: transparent; margin: 0; }
+.visual-expedicao .opcao-entrega input:checked { border: 6px solid var(--gold); background: var(--canvas); }
+
+/* ---------- Foto cheia (Configurações > Imagens do site, modo "cheia") ----------
+   A foto ocupa o card ou a chamada inteira; uma sombra à esquerda deixa o texto legível */
+.visual-expedicao .nx-estilo.nx-foto-cheia .nx-estilo__foto { inset: 0; width: 100%; overflow: hidden; }
+.visual-expedicao .nx-estilo.nx-foto-cheia .nx-estilo__foto::before { display: none; }
+.visual-expedicao .nx-estilo.nx-foto-cheia .nx-estilo__foto img { inset: 0; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: normal; filter: none; --nx-giro: 0deg; }
+.visual-expedicao .nx-estilo.nx-foto-cheia::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20, 20, 18, .82), rgba(20, 20, 18, .35) 55%, rgba(20, 20, 18, 0) 80%), linear-gradient(transparent 50%, rgba(20, 20, 18, .45)); pointer-events: none; }
+.visual-expedicao .nx-hero.nx-foto-cheia .nx-hero__foto { inset: 0; width: 100%; height: 100%; border-radius: 0; background: none; }
+.visual-expedicao .nx-hero.nx-foto-cheia .nx-hero__foto img { inset: 0; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: normal; filter: none; transform: translate(var(--nx-x, 0), var(--nx-y, 0)) scale(var(--nx-zoom, 1)); }
+.visual-expedicao .nx-hero.nx-foto-cheia::after { inset: 0; background: linear-gradient(90deg, rgba(20, 20, 18, .78), rgba(20, 20, 18, .2) 70%), linear-gradient(transparent 40%, var(--scrim) 75%, var(--canvas)); }
+/* Prévia do painel: a chamada sempre no tamanho do celular */
+.visual-expedicao-previa .nx-hero { min-height: 360px; padding: 24px 16px; }
+.visual-expedicao-previa .nx-hero__foto { top: 28px; right: -30px; width: 260px; height: 260px; }
+.visual-expedicao-previa .nx-hero h1 { font-size: 26px; line-height: 32px; max-width: 300px; }
+.visual-expedicao-previa .nx-hero p { max-width: 300px; }
