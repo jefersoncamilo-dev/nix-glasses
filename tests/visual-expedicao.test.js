@@ -105,6 +105,17 @@ describe('Imagens do site (loja_imagens_vitrine)', () => {
     assert.doesNotMatch(renderizarPagina(index, outra), /logo_topo/);
     assert.match(css, /url\("\/fundo-selva\.jpg"\)/);
   });
+  it('banner do topo: o T-rex da Nix por padrão (foto cheia), a foto escolhida ganha; outras lojas sem banner', () => {
+    const nix = montarLoja({ slug: 'nix', padrao: true }, []);
+    assert.match(renderizarPagina(index, nix), /"hero":\{"url":"\/banner-trex-nix\.jpg","modo":"cheia"/);
+    const comFoto = montarLoja({ slug: 'nix', padrao: true }, [{ chave: 'loja_imagens_vitrine', valor: JSON.stringify({ hero: { url, modo: 'solta' } }) }]);
+    const out = renderizarPagina(index, comFoto);
+    assert.doesNotMatch(out, /banner-trex-nix/);
+    assert.match(out, new RegExp('"hero":\\{"url":"' + url + '","modo":"solta"'));
+    assert.doesNotMatch(renderizarPagina(index, { ...nix, visual: 'padrao' }), /banner-trex-nix/);
+    const outra = montarLoja({ slug: 'pasuc', nome: 'Pasuc Portas' }, [{ chave: 'loja_visual', valor: 'expedicao' }]);
+    assert.doesNotMatch(renderizarPagina(index, outra), /banner-trex-nix/);
+  });
   it('só a vitrine no visual expedição recebe as imagens em window.LOJA', () => {
     const rows = [{ chave: 'loja_imagens_vitrine', valor: JSON.stringify({ hero: { url } }) }];
     const nix = montarLoja({ slug: 'nix', padrao: true }, rows);
@@ -194,9 +205,11 @@ describe('API: salvar o visual da vitrine', () => {
     res = await put({});
     assert.deepEqual((await res.json()).imagens, {});
     assert.equal((await fetch(srv.url(segunda.url))).status, 404);
-    assert.doesNotMatch(await (await fetch(srv.url('/'))).text(), /"imagens":/);
+    // Sem nada salvo, a vitrine só leva o banner padrão da Nix na chamada
+    assert.match(await (await fetch(srv.url('/'))).text(), /"imagens":\{"hero":\{"url":"\/banner-trex-nix\.jpg","modo":"cheia","zoom":100,"x":0,"y":0\}\}/);
     assert.equal((await fetch(srv.url('/imagens-site.js'))).status, 200);
     assert.equal((await fetch(srv.url('/fundo-selva.jpg'))).status, 200);
     assert.equal((await fetch(srv.url('/logo-nix-expedicao.png'))).status, 200);
+    assert.equal((await fetch(srv.url('/banner-trex-nix.jpg'))).status, 200);
   });
 });
