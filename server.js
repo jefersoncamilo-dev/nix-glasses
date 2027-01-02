@@ -91,26 +91,10 @@ app.use((req, res, next) => {
   if (req.path === '/' && MASTER_DOMINIOS.includes(normalizarHost(req.hostname))) return res.redirect(302, '/master/');
   masterRouter(req, res, next);
 });
-// Landing page de captação na raiz (temcatalogo.com.br): só quando nenhuma loja é dona do
-// endereço. Uma loja cadastrada com a raiz continua abrindo como sempre. Ver leads.js.
-const LANDING_DOMINIOS = leads.lerDominiosLanding(process.env.LANDING_DOMINIOS);
-const landingRouter = express.Router({ strict: true });
+// Leads da landing. A landing (temcatalogo.com.br) é publicada à parte, como site estático
+// (repositório temcatalogo-landing), e envia o formulário para o endereço do painel master
+// (admin.temcatalogo.com.br). O CORS aberto lá em cima (app.use(cors())) deixa ela enviar.
 const limiteLeads = leads.criarLimitador({ max: 5, janelaMs: 60 * 60 * 1000 });
-let cacheLanding = null;
-landingRouter.get(['/', '/index.html'], (req, res, next) => {
-  try {
-    if (!cacheLanding) cacheLanding = fs.readFileSync(path.join(__dirname, 'landing.html'), 'utf8');
-    res.set('Cache-Control', 'no-cache').type('html').send(cacheLanding);
-  } catch (err) {
-    next(err);
-  }
-});
-// Fotos da demonstração da landing (vestido nas três cores)
-landingRouter.use('/assets/landing', express.static(path.join(__dirname, 'assets', 'landing'), { maxAge: '7d', index: false }));
-// Recebe o lead da landing. Fica no endereço da landing (landing antiga, servida por aqui) e
-// também no endereço do painel master (admin.temcatalogo.com.br), para onde a landing
-// publicada à parte (repositório temcatalogo-landing, site estático) envia o formulário.
-// O CORS aberto lá em cima (app.use(cors())) deixa a landing de outro endereço enviar.
 async function receberLead(req, res) {
   if (!limiteLeads(leads.ipDaRequisicao(req))) {
     return res.status(429).json({ error: 'Muitos envios deste aparelho. Tente de novo mais tarde ou fale com a gente no WhatsApp.' });
@@ -132,13 +116,7 @@ async function receberLead(req, res) {
     res.status(500).json({ error: 'Não consegui salvar agora. Tente de novo em instantes.' });
   }
 }
-landingRouter.post('/api/lead-cadastro', receberLead);
 masterRouter.post('/api/lead-cadastro', receberLead);
-app.use((req, res, next) => {
-  const h = normalizarHost(req.hostname);
-  if (!LANDING_DOMINIOS.includes(h) || empresaDoHost(EMPRESAS, h)) return next();
-  landingRouter(req, res, next);
-});
 app.use(escolherEmpresa);
 
 // Dados da loja (nome, textos, logo, recursos) por empresa, guardados em memória
