@@ -22,7 +22,6 @@ const VITRINE = ler('index.html');
 const ADMIN = ler('admin/index.html');
 const MVP = ler('admin/mvp-lojista.js');
 const MASTER = ler('master/index.html');
-const LANDING = ler('landing.html');
 
 after(h.fecharBanco);
 
@@ -252,34 +251,7 @@ describe('Entrega 6: leads da landing (regras)', () => {
     assert.equal(leads.ipDaRequisicao({ headers: {}, socket: { remoteAddress: '127.0.0.1' } }), '127.0.0.1');
   });
 
-  it('domínios da landing: padrão é a raiz do temcatalogo', () => {
-    assert.deepEqual(leads.lerDominiosLanding(''), ['temcatalogo.com.br', 'www.temcatalogo.com.br']);
-    assert.deepEqual(leads.lerDominiosLanding('https://Exemplo.com.br/, www.exemplo.com.br'), ['exemplo.com.br', 'www.exemplo.com.br']);
-  });
-
-  it('landing com a headline, o formulário curto e o honeypot', () => {
-    assert.match(LANDING, /<h1>Sua vitrine de pronta-entrega <span>em 10 minutos\.<\/span><\/h1>/);
-    assert.match(LANDING, /--verde: #059669/);
-    assert.match(LANDING, /Cadastra 1 vez, vende no Instagram e WhatsApp/);
-    assert.match(LANDING, /Link direto por produto no Instagram/);
-    assert.doesNotMatch(LANDING, /barra-fixa|position: fixed/, 'nada flutuando por cima da página no celular');
-    assert.match(LANDING, /O cliente quer hoje\. Os aplicativos demoram 7 dias\./);
-    assert.doesNotMatch(LANDING, /Shopee/i, 'sem nome de concorrente (revisão da Meta)');
-    assert.match(LANDING, /Cadastre a foto no celular: o sistema gera a arte pronta para seus Stories e o link onde o cliente escolhe o produto e manda o pedido fechado no seu WhatsApp\./);
-    assert.match(LANDING, /Plano Faça Você Mesmo/);
-    assert.match(LANDING, /Setup VIP/);
-    assert.match(LANDING, /Recebemos seu pedido de Setup VIP!/);
-    assert.match(LANDING, /Nossa equipe vai te chamar no WhatsApp em instantes com o link para você enviar as fotos dos seus produtos/);
-    assert.match(LANDING, /R\$ 147 <span>taxa única<\/span>/);
-    assert.match(LANDING, /type="radio" name="modalidade" value="TESTE_GRATIS" form="formLead" checked/);
-    assert.match(LANDING, /type="radio" name="modalidade" value="SETUP_VIP" form="formLead"/);
-    assert.match(LANDING, /R\$ 39,90\/mês/);
-    assert.match(LANDING, /Novo pedido\*/, 'simulador com a mensagem do WhatsApp');
-    assert.match(LANDING, /📦 Forma: Retirar na loja/);
-    for (const campo of ['nome_loja', 'whatsapp', 'segmento', 'modalidade', 'email', 'site']) assert.match(LANDING, new RegExp(`name="${campo}"`));
-    for (const seg of ['roupas', 'geral', 'oculos']) assert.match(LANDING, new RegExp(`<option value="${seg}">`));
-    assert.match(LANDING, /fetch\('\/api\/lead-cadastro'/);
-    assert.doesNotMatch(LANDING, /cdn\.tailwindcss|<script src=/, 'leve: sem script de fora');
+  it('painel master com a lista de leads da landing', () => {
     assert.match(MASTER, /Leads da landing/);
   });
 });
@@ -399,42 +371,32 @@ describe('servidor: retirada na loja, endereço e landing', () => {
     await h.pool.query(`DELETE FROM configuracoes WHERE chave = 'loja_modo_simples'`);
   });
 
-  it('raiz sem loja abre a landing; endereço da loja continua abrindo a vitrine', async () => {
-    const raiz = await pedir(srv, 'temcatalogo.com.br', 'GET', '/');
-    assert.equal(raiz.status, 200);
-    assert.match(raiz.body, /Sua vitrine de pronta-entrega/);
-    assert.equal((await pedir(srv, 'www.temcatalogo.com.br', 'GET', '/')).status, 200);
+  it('a landing saiu daqui: a raiz sem loja não abre nada; a loja continua abrindo a vitrine', async () => {
+    // A landing é publicada à parte (repositório temcatalogo-landing)
+    assert.equal((await pedir(srv, 'temcatalogo.com.br', 'GET', '/')).status, 404);
+    assert.equal((await pedir(srv, 'temcatalogo.com.br', 'GET', '/assets/landing/vestido-areia.jpg')).status, 404);
     const loja = await pedir(srv, LOJA, 'GET', '/');
     assert.match(loja.body, /id="catalogoGrid"/);
-    assert.doesNotMatch(loja.body, /Sua vitrine de pronta-entrega <span>/);
-    // Na raiz, nada da loja (API, admin) abre
-    assert.equal((await pedir(srv, 'temcatalogo.com.br', 'GET', '/api/produtos')).status, 404);
-    assert.equal((await pedir(srv, 'temcatalogo.com.br', 'GET', '/admin/')).status, 404);
-    // Fotos do vestido da demonstração
-    for (const cor of ['areia', 'oliva', 'preto']) {
-      assert.match(raiz.body, new RegExp(`src="/assets/landing/vestido-${cor}\\.jpg"`));
-      assert.equal((await pedir(srv, 'temcatalogo.com.br', 'GET', `/assets/landing/vestido-${cor}.jpg`)).status, 200);
-    }
-    assert.doesNotMatch(raiz.body, /Aqui entra a foto/);
+    assert.equal((await pedir(srv, LOJA, 'GET', '/landing.html')).status === 200, false);
   });
 
   it('POST /api/lead-cadastro grava o lead; honeypot não grava; dados ruins = 400; limite por IP = 429', async () => {
     const ip = { 'X-Forwarded-For': '10.0.0.1' };
     const lead = { nome_loja: 'Boutique da Ana', whatsapp: '(11) 98888-7777', segmento: 'roupas', modalidade: 'SETUP_VIP', email: 'ana@email.com', origem: { utm_source: 'meta' } };
-    const r = await pedir(srv, 'temcatalogo.com.br', 'POST', '/api/lead-cadastro', { json: lead, headers: ip });
+    const r = await pedir(srv, 'localhost', 'POST', '/api/lead-cadastro', { json: lead, headers: ip });
     assert.equal(r.status, 201);
-    const spam = await pedir(srv, 'temcatalogo.com.br', 'POST', '/api/lead-cadastro', { json: { ...lead, site: 'x' }, headers: ip });
+    const spam = await pedir(srv, 'localhost', 'POST', '/api/lead-cadastro', { json: { ...lead, site: 'x' }, headers: ip });
     assert.equal(spam.status, 201, 'o robô acha que deu certo');
-    const ruim = await pedir(srv, 'temcatalogo.com.br', 'POST', '/api/lead-cadastro', { json: { ...lead, email: 'x' }, headers: ip });
+    const ruim = await pedir(srv, 'localhost', 'POST', '/api/lead-cadastro', { json: { ...lead, email: 'x' }, headers: ip });
     assert.equal(ruim.status, 400);
     const { rows } = await h.pool.query('SELECT nome_loja, whatsapp, segmento, modalidade, email, status, origem FROM leads_cadastro');
     assert.deepEqual(rows.map((l) => ({ ...l, origem: JSON.parse(l.origem) })), [
       { nome_loja: 'Boutique da Ana', whatsapp: '5511988887777', segmento: 'roupas', modalidade: 'SETUP_VIP', email: 'ana@email.com', status: 'NOVO', origem: { utm_source: 'meta' } },
     ]);
     // 3 envios já contaram; mais 2 completam 5 e o 6º é barrado
-    for (let i = 0; i < 2; i++) await pedir(srv, 'temcatalogo.com.br', 'POST', '/api/lead-cadastro', { json: lead, headers: ip });
-    assert.equal((await pedir(srv, 'temcatalogo.com.br', 'POST', '/api/lead-cadastro', { json: lead, headers: ip })).status, 429);
-    assert.equal((await pedir(srv, 'temcatalogo.com.br', 'POST', '/api/lead-cadastro', { json: lead, headers: { 'X-Forwarded-For': '10.0.0.2' } })).status, 201, 'outro IP passa');
+    for (let i = 0; i < 2; i++) await pedir(srv, 'localhost', 'POST', '/api/lead-cadastro', { json: lead, headers: ip });
+    assert.equal((await pedir(srv, 'localhost', 'POST', '/api/lead-cadastro', { json: lead, headers: ip })).status, 429);
+    assert.equal((await pedir(srv, 'localhost', 'POST', '/api/lead-cadastro', { json: lead, headers: { 'X-Forwarded-For': '10.0.0.2' } })).status, 201, 'outro IP passa');
     // O endpoint não existe no endereço da loja
     assert.equal((await pedir(srv, LOJA, 'POST', '/api/lead-cadastro', { json: lead })).status, 404);
   });

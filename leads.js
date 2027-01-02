@@ -1,4 +1,4 @@
-// Captação de lojistas pela landing page da raiz (temcatalogo.com.br).
+// Captação de lojistas pela landing page (temcatalogo.com.br, repositório temcatalogo-landing).
 //
 // Quem chega pelo anúncio preenche um formulário curto (nome da loja, WhatsApp, segmento
 // e e-mail). O lead vai para a tabela leads_cadastro no banco da plataforma (o mesmo do
@@ -17,17 +17,6 @@ const SEGMENTOS = ['roupas', 'geral', 'oculos'];
 const MODALIDADES = ['TESTE_GRATIS', 'SETUP_VIP'];
 const STATUS_LEAD = ['NOVO', 'CONTATADO', 'LIBERADO', 'DESCARTADO'];
 const CAMPO_HONEYPOT = 'site';
-
-// Endereços da landing: os do env LANDING_DOMINIOS (separados por vírgula) ou a raiz do
-// temcatalogo. A landing só abre quando nenhuma loja é dona do endereço.
-const LANDING_PADRAO = ['temcatalogo.com.br', 'www.temcatalogo.com.br'];
-function lerDominiosLanding(v) {
-  const lista = String(v || '')
-    .split(',')
-    .map((s) => s.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/:\d+$/, '').replace(/\.$/, ''))
-    .filter(Boolean);
-  return lista.length ? lista : [...LANDING_PADRAO];
-}
 
 async function criarTabelaLeads(pool) {
   await pool.query(`
@@ -121,8 +110,6 @@ module.exports = {
   MODALIDADES,
   STATUS_LEAD,
   CAMPO_HONEYPOT,
-  LANDING_PADRAO,
-  lerDominiosLanding,
   criarTabelaLeads,
   lerWhatsapp,
   lerLead,
