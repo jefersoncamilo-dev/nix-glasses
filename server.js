@@ -107,7 +107,11 @@ landingRouter.get(['/', '/index.html'], (req, res, next) => {
 });
 // Fotos da demonstração da landing (vestido nas três cores)
 landingRouter.use('/assets/landing', express.static(path.join(__dirname, 'assets', 'landing'), { maxAge: '7d', index: false }));
-landingRouter.post('/api/lead-cadastro', async (req, res) => {
+// Recebe o lead da landing. Fica no endereço da landing (landing antiga, servida por aqui) e
+// também no endereço do painel master (admin.temcatalogo.com.br), para onde a landing
+// publicada à parte (repositório temcatalogo-landing, site estático) envia o formulário.
+// O CORS aberto lá em cima (app.use(cors())) deixa a landing de outro endereço enviar.
+async function receberLead(req, res) {
   if (!limiteLeads(leads.ipDaRequisicao(req))) {
     return res.status(429).json({ error: 'Muitos envios deste aparelho. Tente de novo mais tarde ou fale com a gente no WhatsApp.' });
   }
@@ -127,7 +131,9 @@ landingRouter.post('/api/lead-cadastro', async (req, res) => {
     console.error('[leads] Erro ao salvar lead:', err);
     res.status(500).json({ error: 'Não consegui salvar agora. Tente de novo em instantes.' });
   }
-});
+}
+landingRouter.post('/api/lead-cadastro', receberLead);
+masterRouter.post('/api/lead-cadastro', receberLead);
 app.use((req, res, next) => {
   const h = normalizarHost(req.hostname);
   if (!LANDING_DOMINIOS.includes(h) || empresaDoHost(EMPRESAS, h)) return next();
