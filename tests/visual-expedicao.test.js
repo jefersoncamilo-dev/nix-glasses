@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const h = require('./helpers');
-const { montarLoja, renderizarPagina, lerVisual, lojaPadrao } = require('../loja');
+const { montarLoja, renderizarPagina, lerVisual, lojaPadrao, lerImagensVitrine } = require('../loja');
 
 const ler = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 const index = ler('index.html');
@@ -79,10 +79,39 @@ describe('Visual da vitrine: padrão ou expedição', () => {
   });
 });
 
+describe('Imagens do site (loja_imagens_vitrine)', () => {
+  const url = '/imagens/' + 'a'.repeat(32);
+  it('lerImagensVitrine limpa os números e ignora o que não vale', () => {
+    assert.deepEqual(lerImagensVitrine(JSON.stringify({ hero: { url, modo: 'cheia', zoom: 20, x: 7.6, y: 'x' } })), { hero: { url, modo: 'cheia', zoom: 50, x: 8, y: 0 } });
+    assert.deepEqual(lerImagensVitrine({ 'formato:Geométrico': { url: '' }, 'busca:polarizado': { url: 'javascript:x' }, outro: { url: '' } }), { 'formato:Geométrico': { url: '', modo: 'recorte', zoom: 100, x: 0, y: 0 } });
+    assert.deepEqual(lerImagensVitrine('não é json'), {});
+    assert.equal(lerImagensVitrine({ 'formato:"><b>': { url: '' } }, true), null);
+    assert.equal(lerImagensVitrine([], true), null);
+  });
+  it('só a vitrine no visual expedição recebe as imagens em window.LOJA', () => {
+    const rows = [{ chave: 'loja_imagens_vitrine', valor: JSON.stringify({ hero: { url } }) }];
+    const nix = montarLoja({ slug: 'nix', padrao: true }, rows);
+    assert.match(renderizarPagina(index, nix), /"imagens":\{"hero"/);
+    assert.doesNotMatch(renderizarPagina(index, { ...nix, visual: 'padrao' }), /"imagens":/);
+    assert.doesNotMatch(renderizarPagina(admin, nix), /"imagens":/);
+  });
+  it('a vitrine e o painel usam o mesmo imagens-site.js, e a aba fica em Configurações', () => {
+    const comum = ler('imagens-site.js');
+    assert.match(comum, /global\.NxImagens = /);
+    assert.match(js, /NxImagens\.lugares\(/);
+    assert.match(js, /NxImagens\.aplicar\(/);
+    assert.match(admin, /data-aba-config="imagens"/);
+    assert.match(admin, /<script src="\/imagens-site\.js"><\/script>\n  <script src="\/admin\/imagens-site-admin\.js"><\/script>/);
+    const tela = ler('admin/imagens-site-admin.js');
+    assert.match(tela, /\/api\/admin\/loja\/imagens-vitrine/);
+    assert.match(tela, /window\.abrirImagensSite = abrir/);
+  });
+});
+
 describe('API: salvar o visual da vitrine', () => {
   let srv;
   let token;
-  const limpar = () => h.pool.query(`DELETE FROM configuracoes WHERE chave = 'loja_visual'`);
+  const limpar = () => h.pool.query(`DELETE FROM configuracoes WHERE chave IN ('loja_visual', 'loja_imagens_vitrine')`);
   before(async () => {
     await limpar();
     srv = await h.iniciarServidor();
@@ -107,5 +136,48 @@ describe('API: salvar o visual da vitrine', () => {
     assert.equal(res.status, 400);
     const arquivo = await fetch(srv.url('/vitrine-expedicao.css'));
     assert.equal(arquivo.status, 200);
+  });
+  it('Imagens do site: salva só o que vale, a vitrine recebe e a foto enviada que sai é apagada', async () => {
+    const auth = { Authorization: `Bearer ${token}` };
+    const put = (imagens) => fetch(srv.url('/api/admin/loja/imagens-vitrine'), { method: 'PUT', headers: { 'Content-Type': 'application/json', ...auth }, body: JSON.stringify({ imagens }) });
+    const enviar = (chave, n) => {
+      const fd = new FormData();
+      fd.append('chave', chave);
+      fd.append('foto1', new Blob([Buffer.concat([h.PNG_1x1, Buffer.from([n])])], { type: 'image/png' }), 'foto.png');
+      return fetch(srv.url('/api/admin/loja/imagens-vitrine/foto'), { method: 'POST', headers: auth, body: fd });
+    };
+    await fetch(srv.url('/api/admin/loja'), { method: 'PUT', headers: { 'Content-Type': 'application/json', ...auth }, body: JSON.stringify({ visual: 'expedicao' }) });
+
+    assert.equal((await put({ 'genero:FEMININO': { url: 'https://fora.com/x.png' } })).status, 400);
+    assert.equal((await put({ '<script>': { url: '' } })).status, 400);
+    assert.equal((await fetch(srv.url('/api/admin/loja/imagens-vitrine'), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: '{"imagens":{}}' })).status, 401);
+
+    let res = await put({ hero: { url: '', modo: 'cheia', zoom: 999, x: -80, y: 10 } });
+    assert.equal(res.status, 200);
+    assert.deepEqual((await res.json()).imagens, { hero: { url: '', modo: 'cheia', zoom: 300, x: -50, y: 10 } });
+    let pagina = await (await fetch(srv.url('/'))).text();
+    assert.match(pagina, /"imagens":\{"hero":\{"url":"","modo":"cheia","zoom":300,"x":-50,"y":10\}\}/);
+    assert.match(pagina, /<script src="\/imagens-site\.js"><\/script>/);
+
+    res = await enviar('formato:QUADRADO', 1);
+    assert.equal(res.status, 200);
+    const primeira = await res.json();
+    assert.match(primeira.url, /^\/imagens\/[0-9a-f]{32}$/);
+    assert.equal(primeira.imagens['formato:QUADRADO'].url, primeira.url);
+    assert.equal(primeira.imagens.hero.modo, 'cheia', 'o resto salvo continua');
+    assert.equal((await fetch(srv.url(primeira.url))).status, 200);
+
+    // Trocar a foto do lugar apaga a enviada antes
+    const segunda = await (await enviar('formato:QUADRADO', 2)).json();
+    assert.notEqual(segunda.url, primeira.url);
+    assert.equal((await fetch(srv.url(primeira.url))).status, 404);
+    assert.equal((await enviar('<b>', 3)).status, 400);
+
+    // Voltar para a automática (tirar do salvo) apaga a enviada
+    res = await put({});
+    assert.deepEqual((await res.json()).imagens, {});
+    assert.equal((await fetch(srv.url(segunda.url))).status, 404);
+    assert.doesNotMatch(await (await fetch(srv.url('/'))).text(), /"imagens":/);
+    assert.equal((await fetch(srv.url('/imagens-site.js'))).status, 200);
   });
 });

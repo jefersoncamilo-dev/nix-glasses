@@ -148,7 +148,7 @@ describe('renderizarPagina', () => {
   const semScriptLoja = (html) => html
     .replace(' visual-expedicao"', '"')
     .replace(/  <link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\n  <link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2\?family=Marcellus&display=swap">\n  <link rel="stylesheet" href="\/vitrine-expedicao\.css">\n/, '')
-    .replace('  <script src="/vitrine-expedicao.js"></script>\n', '')
+    .replace('  <script src="/imagens-site.js"></script>\n  <script src="/vitrine-expedicao.js"></script>\n', '')
     .replace(/  <style>:root \{ --colunas-celular: .*<\/style>\n/, '')
     .replace(/  <script>window\.LOJA = .*;<\/script>\n/, '');
 

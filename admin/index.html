@@ -1067,6 +1067,7 @@
           <div id="abasConfig" class="inline-flex rounded-lg bg-gray-100 p-1 self-start">
             <button type="button" data-aba-config="geral" class="aba-config px-4 py-1.5 rounded-md text-sm font-medium bg-white shadow text-gray-900">Geral</button>
             <button type="button" data-aba-config="anuncios" class="aba-config px-4 py-1.5 rounded-md text-sm font-medium text-gray-600 hover:text-gray-900">POP Anúncio</button>
+            <button type="button" data-aba-config="imagens" class="aba-config px-4 py-1.5 rounded-md text-sm font-medium text-gray-600 hover:text-gray-900">Imagens do site</button>
             <button type="button" data-aba-config="usuarios" class="aba-config so-dono hidden px-4 py-1.5 rounded-md text-sm font-medium text-gray-600 hover:text-gray-900">Usuários</button>
           </div>
         </div>
@@ -1445,6 +1446,25 @@
               <button type="button" id="btnExcluirAnuncio" class="hidden ml-auto text-sm text-red-600 hover:underline">Excluir anúncio</button>
             </div>
           </form>
+        </div>
+
+        <!-- Imagens do site (visual Expedição): a foto do topo e a de cada card de "Explore por
+             estilo". A tela é montada por /admin/imagens-site-admin.js -->
+        <div id="configImagens" class="hidden">
+          <div class="bg-white rounded-xl border border-gray-200 p-6 max-w-4xl mb-4">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div>
+                <h4 class="text-base font-semibold text-gray-900 mb-1">Imagens do site</h4>
+                <p class="text-sm text-gray-500">Escolha a foto do topo e a de cada card de "Explore por estilo". Use uma foto de produto ou envie uma do seu computador ou celular, e ajuste o zoom e a posição. Sem foto escolhida, o site usa uma foto automática dos produtos.</p>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <button type="button" id="btnDesfazerImagensSite" class="hidden text-sm text-gray-600 hover:text-gray-900 underline">Desfazer</button>
+                <button type="button" id="btnSalvarImagensSite" disabled class="bg-orange-500 hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed text-white px-6 py-2 rounded-lg font-medium transition-colors">Salvar imagens</button>
+              </div>
+            </div>
+            <p id="imagensSiteAviso" class="hidden mt-4 text-sm bg-amber-50 text-amber-800 border border-amber-200 rounded-lg px-3 py-2">Essas imagens aparecem no visual Expedição. Esta loja está no visual Padrão: para usar, mude em Geral &gt; Dados da loja &gt; Visual.</p>
+          </div>
+          <div id="imagensSiteLista" class="space-y-3 max-w-4xl"></div>
         </div>
 
         <!-- Usuários do painel: quem entra no admin e em quais telas -->
@@ -9373,6 +9393,8 @@
       document.getElementById('configGeral').classList.toggle('hidden', aba !== 'geral');
       document.getElementById('configUsuarios').classList.toggle('hidden', aba !== 'usuarios');
       document.getElementById('configAnuncios').classList.toggle('hidden', aba !== 'anuncios');
+      document.getElementById('configImagens').classList.toggle('hidden', aba !== 'imagens');
+      if (aba === 'imagens' && window.abrirImagensSite) window.abrirImagensSite();
       if (aba === 'usuarios') carregarUsuarios();
       if (aba === 'anuncios') { fecharFormAnuncio(); carregarAnuncios(); }
     }
@@ -10405,5 +10427,7 @@
        script do WhatsApp Business. Ver os comentários de cada arquivo. -->
   <script src="/admin/gerador-arte.js"></script>
   <script src="/admin/mvp-lojista.js"></script>
+  <script src="/imagens-site.js"></script>
+  <script src="/admin/imagens-site-admin.js"></script>
 </body>
 </html>

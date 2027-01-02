@@ -5,7 +5,8 @@
    As partes novas (chamada, como funciona, cards de estilo, "Não achou seu modelo?")
    são montadas por vitrine-expedicao.js. */
 
-body.visual-expedicao {
+/* .visual-expedicao-previa: a prévia de Configurações > Imagens do site, no painel */
+body.visual-expedicao, .visual-expedicao-previa {
   --canvas: #141412;
   --surface: #1e1f1c;
   --surface-raised: #2d2e2b;
@@ -74,8 +75,9 @@ body.visual-expedicao :focus-visible { outline-color: var(--gold) !important; }
 
 /* ---------- Início: chamada com foto de um modelo ---------- */
 .visual-expedicao .nx-hero { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 420px; padding: 24px 16px; overflow: hidden; color: var(--text); background: radial-gradient(circle at 78% 24%, #4a482f 0 130px, transparent 131px), radial-gradient(circle at 74% 26%, #343525 0 210px, transparent 211px), #23251a; }
-.visual-expedicao .nx-hero__foto { position: absolute; top: 28px; right: -30px; width: 300px; height: 300px; border-radius: 50%; background: var(--photo); overflow: hidden; display: grid; place-items: center; }
-.visual-expedicao .nx-hero__foto img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; transform: rotate(-8deg) scale(1.05); }
+.visual-expedicao .nx-hero__foto { position: absolute; top: 28px; right: -30px; width: 300px; height: 300px; border-radius: 50%; background: var(--photo); overflow: hidden; }
+.visual-expedicao .nx-hero__foto[hidden] { display: none; }
+.visual-expedicao .nx-hero__foto img { position: absolute; top: 20%; left: 12%; width: 76%; height: 60%; max-width: none; object-fit: contain; mix-blend-mode: multiply; filter: brightness(1.05) contrast(1.05); transform: translate(var(--nx-x, 0), var(--nx-y, 0)) scale(var(--nx-zoom, 1)) rotate(-8deg); }
 .visual-expedicao .nx-hero::after { content: ""; position: absolute; inset: 30% 0 0; background: linear-gradient(transparent, var(--scrim) 45%, var(--canvas)); pointer-events: none; }
 .visual-expedicao .nx-hero__body { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 12px; max-width: 1280px; width: 100%; margin: 0 auto; }
 .visual-expedicao .nx-hero h1 { margin: 0; font-size: 28px; line-height: 34px; font-weight: 600; text-transform: uppercase; text-wrap: balance; max-width: 340px; }
@@ -117,17 +119,24 @@ body.visual-expedicao :focus-visible { outline-color: var(--gold) !important; }
 .visual-expedicao .nx-estilos { display: grid; grid-template-columns: 1fr; gap: 12px; }
 @media (min-width: 640px) { .visual-expedicao .nx-estilos { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1024px) { .visual-expedicao .nx-estilos { grid-template-columns: repeat(3, 1fr); } }
-.visual-expedicao .nx-estilo { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; height: 148px; padding: 16px; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-raised); color: var(--text); text-align: left; cursor: pointer; }
+.visual-expedicao .nx-estilo { --tom: #6c685e; --tom-luz: #7d796e; position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; height: 160px; padding: 16px; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: linear-gradient(90deg, rgba(20, 20, 18, .38), rgba(20, 20, 18, 0) 55%), var(--tom); color: var(--text); text-align: left; cursor: pointer; }
+.visual-expedicao .nx-estilo--tom1 { --tom: #57544b; --tom-luz: #67645a; }
+.visual-expedicao .nx-estilo--tom2 { --tom: #6b5f4d; --tom-luz: #7d705c; }
+.visual-expedicao .nx-estilo--tom3 { --tom: #5f5b52; --tom-luz: #716c61; }
 .visual-expedicao .nx-estilo[hidden] { display: none; }
 .visual-expedicao .nx-estilo:hover { border-color: var(--gold); }
-.visual-expedicao .nx-estilo__foto { position: absolute; top: -18px; right: -24px; width: 210px; height: 210px; border-radius: 50%; background: var(--photo); overflow: hidden; }
-.visual-expedicao .nx-estilo__foto img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; transform: rotate(-6deg); }
+/* A foto fica inteira do lado direito, sobre um círculo um pouco mais claro; o fundo branco
+   da foto some no tom do card (multiply), sem caixa nem corte */
+.visual-expedicao .nx-estilo__foto { position: absolute; top: 0; right: 0; bottom: 0; width: 58%; }
+.visual-expedicao .nx-estilo__foto::before { content: ""; position: absolute; top: 50%; left: 50%; width: 150px; height: 150px; border-radius: 50%; background: var(--tom-luz); transform: translate(-50%, -50%); }
+.visual-expedicao .nx-estilo__foto img { position: absolute; top: 14px; right: 12px; bottom: 14px; left: 0; width: calc(100% - 12px); height: calc(100% - 28px); max-width: none; object-fit: contain; object-position: center; mix-blend-mode: multiply; filter: brightness(1.06) contrast(1.06); transform: translate(var(--nx-x, 0), var(--nx-y, 0)) scale(var(--nx-zoom, 1)) rotate(var(--nx-giro, -4deg)); }
+.visual-expedicao .nx-estilo--tom1, .visual-expedicao .nx-estilo--tom3 { --nx-giro: 4deg; }
+.visual-expedicao .nx-estilo__foto[hidden] { display: none; }
 .visual-expedicao .nx-estilo__icone { position: absolute; top: 50%; right: 28px; transform: translateY(-60%); color: var(--gold-soft); opacity: .9; }
 .visual-expedicao .nx-estilo__icone svg { width: 120px; height: 54px; }
-.visual-expedicao .nx-estilo::after { content: ""; position: absolute; inset: 25% 0 0; background: linear-gradient(transparent, var(--scrim) 55%); pointer-events: none; }
-.visual-expedicao .nx-estilo strong, .visual-expedicao .nx-estilo small { position: relative; z-index: 1; }
-.visual-expedicao .nx-estilo strong { font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: .01em; text-transform: uppercase; }
-.visual-expedicao .nx-estilo small { font-size: 12px; line-height: 16px; color: var(--text); }
+.visual-expedicao .nx-estilo__texto { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 2px; max-width: 44%; }
+.visual-expedicao .nx-estilo strong { font-size: 18px; line-height: 22px; font-weight: 600; letter-spacing: .01em; text-transform: uppercase; text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+.visual-expedicao .nx-estilo small { font-size: 12px; line-height: 16px; color: var(--text); opacity: .9; }
 
 /* ---------- Coleção ---------- */
 .visual-expedicao #catalogo { background: var(--canvas) !important; padding-top: 24px; }
@@ -287,4 +296,18 @@ body.visual-expedicao :focus-visible { outline-color: var(--gold) !important; }
 .visual-expedicao #maletaItens > div > img { mix-blend-mode: multiply; }
 .visual-expedicao .opcao-entrega input { appearance: none; -webkit-appearance: none; border: 2px solid var(--text-muted); border-radius: 50%; background: transparent; margin: 0; }
 .visual-expedicao .opcao-entrega input:checked { border: 6px solid var(--gold); background: var(--canvas); }
-.visual-expedicao .nx-estilo::after { inset: 0; background: linear-gradient(90deg, var(--surface-raised) 0, rgba(45, 46, 43, .85) 38%, transparent 70%); }
+
+/* ---------- Foto cheia (Configurações > Imagens do site, modo "cheia") ----------
+   A foto ocupa o card ou a chamada inteira; uma sombra à esquerda deixa o texto legível */
+.visual-expedicao .nx-estilo.nx-foto-cheia .nx-estilo__foto { inset: 0; width: 100%; overflow: hidden; }
+.visual-expedicao .nx-estilo.nx-foto-cheia .nx-estilo__foto::before { display: none; }
+.visual-expedicao .nx-estilo.nx-foto-cheia .nx-estilo__foto img { inset: 0; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: normal; filter: none; --nx-giro: 0deg; }
+.visual-expedicao .nx-estilo.nx-foto-cheia::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20, 20, 18, .82), rgba(20, 20, 18, .35) 55%, rgba(20, 20, 18, 0) 80%), linear-gradient(transparent 50%, rgba(20, 20, 18, .45)); pointer-events: none; }
+.visual-expedicao .nx-hero.nx-foto-cheia .nx-hero__foto { inset: 0; width: 100%; height: 100%; border-radius: 0; background: none; }
+.visual-expedicao .nx-hero.nx-foto-cheia .nx-hero__foto img { inset: 0; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: normal; filter: none; transform: translate(var(--nx-x, 0), var(--nx-y, 0)) scale(var(--nx-zoom, 1)); }
+.visual-expedicao .nx-hero.nx-foto-cheia::after { inset: 0; background: linear-gradient(90deg, rgba(20, 20, 18, .78), rgba(20, 20, 18, .2) 70%), linear-gradient(transparent 40%, var(--scrim) 75%, var(--canvas)); }
+/* Prévia do painel: a chamada sempre no tamanho do celular */
+.visual-expedicao-previa .nx-hero { min-height: 360px; padding: 24px 16px; }
+.visual-expedicao-previa .nx-hero__foto { top: 28px; right: -30px; width: 260px; height: 260px; }
+.visual-expedicao-previa .nx-hero h1 { font-size: 26px; line-height: 32px; max-width: 300px; }
+.visual-expedicao-previa .nx-hero p { max-width: 300px; }

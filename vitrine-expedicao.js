@@ -170,58 +170,33 @@
     irParaColecao();
   }
 
-  // Foto de cada estilo: um modelo com foto, pronta entrega primeiro, sem repetir o mesmo
-  var usados = {};
-  function fotoDe(lista) {
-    var comFoto = lista.filter(function (p) { return typeof fotosDoProduto === 'function' && fotosDoProduto(p).length; });
-    comFoto.sort(function (a, b) { return (b.status === 'DISPONIVEL') - (a.status === 'DISPONIVEL'); });
-    var p = comFoto.filter(function (x) { return !usados[x.id]; })[0] || comFoto[0];
-    if (!p) return '';
-    usados[p.id] = true;
-    return fotosDoProduto(p)[0];
-  }
-  function contarModelos(lista) {
-    var grupos = {};
-    lista.forEach(function (p) { grupos[p.codigo_modelo || p.nome_curto || p.nome || p.id] = true; });
-    return Object.keys(grupos).length;
-  }
+  // Fotos: as escolhidas em Configurações > Imagens do site (LOJA.imagens) ou, sem
+  // escolha, a automática de cada lugar (ver imagens-site.js)
+  var IMAGENS = LOJA.imagens || {};
 
-  function montarEstilos(lista) {
+  function montarEstilos(L) {
     var secao = inicio.querySelector('.nx-explorar');
-    if (!secao || !lista.length) return;
-    var estilos = [];
-    var doGenero = function (g) { return lista.filter(function (p) { return p.genero === g || p.genero === 'UNISSEX'; }); };
-    if (typeof temFiltroGenero !== 'function' || temFiltroGenero(lista)) {
-      [['FEMININO', 'Estilo feminino'], ['MASCULINO', 'Estilo masculino']].forEach(function (g) {
-        var itens = doGenero(g[0]);
-        if (itens.length) estilos.push({ grupo: 'genero', tipo: 'genero', valor: g[0], nome: g[1], itens: itens });
-      });
-    }
-    var formatos = {};
-    lista.forEach(function (p) { if (p.formato) (formatos[p.formato] = formatos[p.formato] || []).push(p); });
-    Object.keys(formatos).sort(function (a, b) { return formatos[b].length - formatos[a].length; }).forEach(function (f) {
-      estilos.push({ grupo: 'formato', tipo: 'formato', valor: f, nome: capitalizar(f), itens: formatos[f] });
-    });
-    var normal = function (s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); };
-    var polarizados = lista.filter(function (p) { return /polarizad/.test(normal([p.tipo, p.material, p.nome].join(' '))); });
-    if (polarizados.length) estilos.push({ grupo: 'polarizados', tipo: 'busca', valor: 'polarizado', nome: 'Linha polarizada', sub: 'Proteção UV400 e polarizados', itens: polarizados });
-    if (estilos.length < 2) return;
+    var estilos = L.estilos;
+    if (!secao || estilos.length < 2) return;
 
     var grupos = [['todos', 'Todos']];
     if (estilos.some(function (e) { return e.grupo === 'genero'; })) grupos.push(['genero', 'Feminino e masculino']);
     if (estilos.some(function (e) { return e.grupo === 'formato'; })) grupos.push(['formato', 'Formatos']);
-    if (polarizados.length) grupos.push(['polarizados', 'Polarizados']);
+    if (L.polarizados) grupos.push(['polarizados', 'Polarizados']);
     var chips = secao.querySelector('.nx-chips');
     chips.innerHTML = grupos.map(function (g, i) { return '<button type="button" class="nx-chip" data-grupo="' + g[0] + '" aria-pressed="' + (i === 0) + '">' + esc(g[1]) + '</button>'; }).join('');
     var caixaEstilos = secao.querySelector('.nx-estilos');
     caixaEstilos.innerHTML = estilos.map(function (e, i) {
-      var foto = fotoDe(e.itens);
-      var n = contarModelos(e.itens);
+      var n = e.modelos;
       var sub = e.sub ? e.sub + ' · ' : '';
-      return '<button type="button" class="nx-estilo" data-estilo="' + i + '" data-grupo="' + e.grupo + '" aria-label="' + esc(e.nome + ': ver ' + n + (n === 1 ? ' modelo' : ' modelos')) + '">' +
-        (foto ? '<span class="nx-estilo__foto"><img src="' + esc(foto) + '" alt="" loading="lazy"></span>' : '') +
-        '<strong>' + esc(e.nome) + '</strong><small>' + esc(sub + n + (n === 1 ? ' modelo' : ' modelos')) + '</small></button>';
+      return '<button type="button" class="nx-estilo nx-estilo--tom' + (i % 4) + '" data-estilo="' + i + '" data-grupo="' + e.grupo + '" aria-label="' + esc(e.nome + ': ver ' + n + (n === 1 ? ' modelo' : ' modelos')) + '">' +
+        '<span class="nx-estilo__foto" hidden></span>' +
+        '<span class="nx-estilo__texto"><strong>' + esc(e.nome) + '</strong><small>' + esc(sub + n + (n === 1 ? ' modelo' : ' modelos')) + '</small></span></button>';
     }).join('');
+    estilos.forEach(function (e, i) {
+      var card = caixaEstilos.querySelector('[data-estilo="' + i + '"]');
+      NxImagens.aplicar(card, card.querySelector('.nx-estilo__foto'), e.foto, IMAGENS[e.chave]);
+    });
     caixaEstilos.addEventListener('click', function (ev) {
       var b = ev.target.closest('[data-estilo]');
       if (!b) return;
@@ -237,13 +212,9 @@
     secao.hidden = false;
   }
 
-  function montarChamada(lista) {
+  function montarChamada(L) {
     var caixaFoto = hero.querySelector('.nx-hero__foto');
-    var preferidos = lista.filter(function (p) { return /polarizad/i.test([p.tipo, p.material].join(' ')); });
-    var foto = fotoDe(preferidos.length ? preferidos : lista);
-    if (!foto || !caixaFoto) return;
-    caixaFoto.innerHTML = '<img src="' + esc(foto) + '" alt="">';
-    caixaFoto.hidden = false;
+    if (caixaFoto) NxImagens.aplicar(hero, caixaFoto, L.hero.foto, IMAGENS.hero);
   }
 
   // ---------- Coleção: "Ver todos", título com o gênero e o card "Não achou?" ----------
@@ -364,9 +335,10 @@
   var tentativas = 0;
   (function esperarProdutos() {
     var lista = typeof produtos !== 'undefined' && Array.isArray(produtos) ? produtos : [];
-    if (lista.length) {
-      montarChamada(lista);
-      montarEstilos(lista);
+    if (lista.length && window.NxImagens) {
+      var L = NxImagens.lugares(lista, typeof fotosDoProduto === 'function' ? fotosDoProduto : null);
+      montarChamada(L);
+      montarEstilos(L);
       atualizarColecao();
       return;
     }
